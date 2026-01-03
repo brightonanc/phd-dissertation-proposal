@@ -1,0 +1,2921 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="proposal-slides_files/libs/clipboard/clipboard.min.js"></script>
+<script src="proposal-slides_files/libs/quarto-html/tabby.min.js"></script>
+<script src="proposal-slides_files/libs/quarto-html/popper.min.js"></script>
+<script src="proposal-slides_files/libs/quarto-html/tippy.umd.min.js"></script>
+<link href="proposal-slides_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="proposal-slides_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="proposal-slides_files/libs/quarto-html/quarto-syntax-highlighting-587c61ba64f3a5504c4d52d930310e48.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.8.26">
+
+  <meta name="author" content="Brighton Ancelin">
+  <title>Manifold-Based Learning for Subspace and Eigen Problems</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="proposal-slides_files/libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="proposal-slides_files/libs/revealjs/dist/reveal.css">
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="proposal-slides_files/libs/revealjs/dist/theme/quarto-79d5213618009265d4d18a32f898b439.css">
+  <link href="proposal-slides_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="proposal-slides_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="proposal-slides_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="proposal-slides_files/libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+  <link href="proposal-slides_files/libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+  <link href="proposal-slides_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">Manifold-Based Learning for Subspace and Eigen Problems</h1>
+  <p class="subtitle">PhD Dissertation Proposal</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Brighton Ancelin 
+</div>
+        <p class="quarto-title-affiliation">
+            Georgia Institute of Technology
+          </p>
+    </div>
+</div>
+
+</section>
+<section id="contents" class="slide level2" data-visibility="uncounted">
+<h2>Contents</h2>
+<ul>
+<li class="fragment">Motivation</li>
+<li class="fragment">Introduction to Grassmannians</li>
+<li class="fragment">Subspace Tracking with Dynamical Models</li>
+<li class="fragment">Rapid Grassmannian Averaging</li>
+<li class="fragment">Decentralized Antenna Array Processing</li>
+<li class="fragment">Conclusion</li>
+</ul>
+</section>
+<section>
+<section id="motivation" class="title-slide slide level1 center">
+<h1>Motivation</h1>
+
+</section>
+<section id="the-big-data-problem" class="slide level2">
+<h2>The Big Data Problem</h2>
+<ul>
+<li class="fragment">As time goes on
+<ol type="1">
+<li class="fragment">Data gets bigger
+<ul>
+<li class="fragment">Both in features and samples</li>
+</ul></li>
+<li class="fragment">Demand for compute goes up</li>
+<li class="fragment">Science/engineering advances (hopefully)</li>
+</ol></li>
+<li class="fragment">Continual problem: how to keep up?</li>
+</ul>
+</section></section>
+<section>
+<section id="some-abridged-history" class="title-slide slide level1 center">
+<h1>Some Abridged History…</h1>
+<!--
+TODO?
+## Datasets Over Time
+Computer Vision
+Human Genome
+- MNIST
+- HGP
+- ImageNet
+
+## A Brief History of Computing
+- 1945: **ENIAC**: The first general purpose digital computer is completed
+- 1964: **CDC 6600**: An early supercomputer, outperformed contemporaries by 3x, leveraged parallel processing
+- 1993: TOP500 begins
+- 1998: MNIST
+- 2004: Google MapReduce
+- 2009: ImageNet-1K
+
+
+
+-->
+</section>
+<section id="wireless-communication-milestones" class="slide level2">
+<h2>Wireless Communication Milestones</h2>
+<aside class="notes">
+<ul>
+<li>“Antennas” are the number of antennas used commonly for the technology. This does of course vary from case to case.</li>
+<li>“Data Rates” are the maximal data rates available on the technology.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="columns">
+<div class="column" style="width:70%;">
+<table style="/*font-size: 28pt;*/">
+<thead>
+<tr>
+<th style="white-space: nowrap;">
+Technology
+</th>
+<th style="white-space: nowrap;">
+Year
+</th>
+<th style="white-space: nowrap;">
+Antennas
+</th>
+<th style="white-space: nowrap;">
+Data Rate
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="fragment" data-fragment-index="1">
+<td style="text-align: center;">
+2G
+</td>
+<td style="text-align: right;">
+1991
+</td>
+<td style="text-align: right;">
+1
+</td>
+<td style="text-align: right;">
+18 KB/s
+</td>
+</tr>
+<tr class="fragment" data-fragment-index="2">
+<td style="text-align: center;">
+3G
+</td>
+<td style="text-align: right;">
+1998
+</td>
+<td style="text-align: right;">
+1
+</td>
+<td style="text-align: right;">
+1 MB/s
+</td>
+</tr>
+<tr class="fragment" data-fragment-index="3">
+<td style="text-align: center;">
+4G
+</td>
+<td style="text-align: right;">
+2009
+</td>
+<td style="text-align: right;">
+4
+</td>
+<td style="text-align: right;">
+125 MB/s
+</td>
+</tr>
+<tr class="fragment" data-fragment-index="4">
+<td style="text-align: center;">
+5G
+</td>
+<td style="text-align: right;">
+2019
+</td>
+<td style="text-align: right;">
+64
+</td>
+<td style="text-align: right;">
+2.5 GB/s
+</td>
+</tr>
+<tr class="fragment" data-fragment-index="5">
+<td style="text-align: center;">
+6G
+</td>
+<td style="text-align: right;">
+~2028
+</td>
+<td style="text-align: right;">
+~4096
+</td>
+<td style="text-align: right;">
+~125 GB/s
+</td>
+</tr>
+</tbody>
+</table>
+</div><div class="column" style="width:30%;">
+<div id="wireless-comm-timeline-chart">
+
+</div>
+</div></div>
+
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const data = [
+        {year: NaN, antennas: NaN, dataRate: NaN},
+        {year: 1991, antennas: 1, dataRate: 0.018},
+        {year: 1998, antennas: 1, dataRate: 1.},
+        {year: 2009, antennas: 4, dataRate: 125.},
+        {year: 2019, antennas: 64, dataRate: 2.5e3},
+        {year: 2028, antennas: 4096, dataRate: 125.e3},
+    ];
+    const layout = {
+        xaxis: {
+            title: 'Year',
+            range: [1987, 2032],
+        },
+        yaxis: {
+            title: 'Number',
+            type: 'log',
+            titlefont: {color: '#2E86AB'},
+            tickfont: {color: '#2E86AB'},
+            range: [-0.36, 3.97],
+        },
+        yaxis2: {
+            title: 'MB/s',
+            type: 'log',
+            titlefont: {color: '#A23B72'},
+            tickfont: {color: '#A23B72'},
+            overlaying: 'y',
+            side: 'right',
+            range: [-2.43, 5.78],
+        },
+        showlegend: true,
+        legend: {
+            x: 0.1,
+            y: 1.1,
+            orientation: 'h',
+        },
+        margin: {
+            l: 50,
+            r: 50,
+            t: 50,
+            b: 50,
+        },
+    };
+
+    const trace1 = {
+        x: [],
+        y: [],
+        mode: 'lines+markers',
+        name: 'Antennas',
+        line: {color: '#2E86AB', width: 3},
+        marker: {size: 10},
+    };
+    const trace2 = {
+        x: [],
+        y: [],
+        mode: 'lines+markers',
+        name: 'Data Rate',
+        yaxis: 'y2',
+        line: {color: '#A23B72', width: 3},
+        marker: {size: 10, symbol: 'square'}
+    };
+
+    Plotly.newPlot('wireless-comm-timeline-chart', [trace1, trace2], layout, {responsive: true});
+
+    function updatePlot(index) {
+        const visible = data.slice(0, index+2);
+        const years = visible.map(d => d.year);
+        const antennas = visible.map(d => d.antennas);
+        const dataRates = visible.map(d => d.dataRate);
+        Plotly.update('wireless-comm-timeline-chart',
+            {x: [years, years], y: [antennas, dataRates]},
+            {},
+            [0, 1],
+        );
+    }
+
+    Reveal.on('slidechanged', function(event) {
+        updatePlot(-1);
+    });
+    Reveal.on('fragmentshown', function(event) {
+        const index = parseInt(event.fragment.getAttribute('data-fragment-index'));
+        updatePlot(index);
+    });
+    Reveal.on('fragmenthidden', function(event) {
+        const index = parseInt(event.fragment.getAttribute('data-fragment-index'));
+        updatePlot(index-1);
+    });
+
+});
+</script>
+<aside><div>
+<p>Sources: <strong><u><a href="https://en.wikipedia.org/wiki/List_of_wireless_network_technologies">[1]</a></u></strong> <strong><u><a href="https://en.wikipedia.org/wiki/2G">[2]</a></u></strong> <strong><u><a href="https://en.wikipedia.org/wiki/3G">[3]</a></u></strong> <strong><u><a href="https://en.wikipedia.org/wiki/4G">[4]</a></u></strong> <strong><u><a href="https://en.wikipedia.org/wiki/5G">[5]</a></u></strong> <strong><u><a href="https://en.wikipedia.org/wiki/6G">[6]</a></u></strong> <strong><u><a href="https://www.globenewswire.com/news-release/2025/10/08/3163110/28124/en/6G-Market-Outlook-2026-2036-Sub-THz-Networks-AI-Integration-and-Non-Terrestrial-Systems-Drive-300-Billion-Opportunity.html">[7]</a></u></strong></p>
+</div></aside></section>
+<section id="particle-physics-milestones" class="slide level2">
+<h2>Particle Physics Milestones</h2>
+<aside class="notes">
+<ul>
+<li>Sizes comes from luminosity, i.e.&nbsp;the raw data the triggers have to sift through; saved data is about 10-40x less.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="columns">
+<div class="column" style="width:70%;">
+<table>
+<thead>
+<tr>
+<th style="white-space: nowrap;">
+LHC Run
+</th>
+<th style="white-space: nowrap;">
+Year
+</th>
+<th style="white-space: nowrap;">
+Total Size
+</th>
+<th style="white-space: nowrap;">
+Data Rate
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="fragment" data-fragment-index="1">
+<td style="text-align: center;">
+Run 1
+</td>
+<td style="text-align: right;">
+2010
+</td>
+<td style="text-align: right;">
+15 PB
+</td>
+<td style="text-align: right;">
+1.8 GB/s
+</td>
+</tr>
+<tr class="fragment" data-fragment-index="2">
+<td style="text-align: center;">
+Run 2
+</td>
+<td style="text-align: right;">
+2015
+</td>
+<td style="text-align: right;">
+80 PB
+</td>
+<td style="text-align: right;">
+6.5 GB/s
+</td>
+</tr>
+<tr class="fragment" data-fragment-index="3">
+<td style="text-align: center;">
+Run 3
+</td>
+<td style="text-align: right;">
+2022
+</td>
+<td style="text-align: right;">
+155 PB
+</td>
+<td style="text-align: right;">
+10.5 GB/s
+</td>
+</tr>
+<tr class="fragment" data-fragment-index="4">
+<td style="text-align: center;">
+Run 4
+</td>
+<td style="text-align: right;">
+~2029
+</td>
+<td style="text-align: right;">
+~350 PB
+</td>
+<td style="text-align: right;">
+~20.0 GB/s
+</td>
+</tr>
+<tr class="fragment" data-fragment-index="5">
+<td style="text-align: center;">
+Run 5
+</td>
+<td style="text-align: right;">
+~2035
+</td>
+<td style="text-align: right;">
+~600 PB
+</td>
+<td style="text-align: right;">
+~25.0 GB/s
+</td>
+</tr>
+</tbody>
+</table>
+</div><div class="column" style="width:30%;">
+<div id="particle-physics-timeline-chart" style="width:100%;height:100%;">
+
+</div>
+</div></div>
+
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const data = [
+        {year: NaN, total: NaN, dataRate: NaN},
+        {year: 2010, total: 15, dataRate: 1.8},
+        {year: 2015, total: 80, dataRate: 6.5},
+        {year: 2022, total: 155, dataRate: 10.5},
+        {year: 2029, total: 350, dataRate: 20.},
+        {year: 2035, total: 600, dataRate: 25.},
+    ];
+    const layout = {
+        xaxis: {
+            title: 'Year',
+            range: [2007, 2038],
+        },
+        yaxis: {
+            title: 'PB',
+            type: 'log',
+            titlefont: {color: '#2E86AB'},
+            tickfont: {color: '#2E86AB'},
+            range: [1.02, 2.94],
+        },
+        yaxis2: {
+            title: 'GB/s',
+            type: 'log',
+            titlefont: {color: '#A23B72'},
+            tickfont: {color: '#A23B72'},
+            overlaying: 'y',
+            side: 'right',
+            range: [0.14, 1.51],
+        },
+        showlegend: true,
+        legend: {
+            x: 0.1,
+            y: 1.1,
+            orientation: 'h',
+        },
+        margin: {
+            l: 50,
+            r: 50,
+            t: 50,
+            b: 50,
+        },
+    };
+
+    const trace1 = {
+        x: [],
+        y: [],
+        mode: 'lines+markers',
+        name: 'Total Size',
+        line: {color: '#2E86AB', width: 3},
+        marker: {size: 10},
+    };
+    const trace2 = {
+        x: [],
+        y: [],
+        mode: 'lines+markers',
+        name: 'Data Rate',
+        yaxis: 'y2',
+        line: {color: '#A23B72', width: 3},
+        marker: {size: 10, symbol: 'square'}
+    };
+
+    Plotly.newPlot('particle-physics-timeline-chart', [trace1, trace2], layout, {responsive: true});
+
+    function updatePlot(index) {
+        const visible = data.slice(0, index+2);
+        const years = visible.map(d => d.year);
+        const totals = visible.map(d => d.total);
+        const dataRates = visible.map(d => d.dataRate);
+        Plotly.update('particle-physics-timeline-chart',
+            {x: [years, years], y: [totals, dataRates]},
+            {},
+            [0, 1],
+        );
+    }
+
+    Reveal.on('slidechanged', function(event) {
+        updatePlot(-1);
+    });
+    Reveal.on('fragmentshown', function(event) {
+        const index = parseInt(event.fragment.getAttribute('data-fragment-index'));
+        updatePlot(index);
+    });
+    Reveal.on('fragmenthidden', function(event) {
+        const index = parseInt(event.fragment.getAttribute('data-fragment-index'));
+        updatePlot(index-1);
+    });
+
+});
+</script>
+<aside><div>
+<p>Sources: <strong><u><a href="https://cerncourier.com/a/the-lhcs-first-long-run-2/">[1]</a></u></strong> <strong><u><a href="https://home.cern/news/news/accelerators/accelerator-report-lhc-run-3-achieves-record-breaking-integrated-luminosity">[2]</a></u></strong> <strong><u><a href="https://lhc-commissioning.web.cern.ch/schedule/images/2024/rampup_2023_YETS15weeks_NoIon_MDs.png">[3]</a></u></strong> <strong><u><a href="https://home.cern/news/news/accelerators/accelerator-report-2025-another-record-breaking-year-protons-lhc">[4]</a></u></strong></p>
+</div></aside></section></section>
+<section>
+<section id="how-can-we-handle-this" class="title-slide slide level1 center">
+<h1>How Can We Handle This?</h1>
+
+</section>
+<section id="dimensionality-reduction" class="slide level2">
+<h2>Dimensionality Reduction</h2>
+<aside class="notes">
+<ul>
+<li>possibly mention Johnson-Lindenstrauss</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<ul>
+<li class="fragment">High-dimensional data often lies approximately in low-dimensional subspaces
+<ul>
+<li class="fragment">Learn these subspaces from data</li>
+<li class="fragment">Mathematical machinery to work with subspaces directly
+<ul>
+<li class="fragment">Grassmannians</li>
+</ul></li>
+</ul></li>
+</ul>
+</section>
+<section id="parallel-processing" class="slide level2">
+<h2>Parallel Processing</h2>
+<ul>
+<li class="fragment">Distributed computing
+<ul>
+<li class="fragment">With centralized coordination
+<ul>
+<li class="fragment">Issue: May not scale well</li>
+</ul></li>
+<li class="fragment">Decentralized computing
+<ul>
+<li class="fragment">Absolutely necessary in some cases</li>
+<li class="fragment">Issue: Algorithmic limitations</li>
+</ul></li>
+</ul></li>
+</ul>
+</section></section>
+<section>
+<section id="introduction-to-grassmannians" class="title-slide slide level1 center">
+<h1>Introduction to Grassmannians</h1>
+
+</section>
+<section id="what-is-a-manifold" class="slide level2">
+<h2>What is a Manifold?</h2>
+<aside class="notes">
+<div style="color: #ff0000;">
+<p>focus only on Riemannian manifolds</p>
+</div>
+<div style="color: #ff0000;">
+<p>say to think of circles, spheres, earth’s surface (we live like 2D but know its a sphere in 3D)</p>
+</div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="columns">
+<div class="column" style="width:60%;">
+<ul>
+<li class="fragment" data-fragment-index="1">
+Euclidean geometry
+</li>
+<ul>
+<li class="fragment" data-fragment-index="2">
+1D, 2D, 3D, 4D, …
+</li>
+</ul>
+<li class="fragment" data-fragment-index="3">
+Riemannian geometry
+</li>
+<ul>
+<li class="fragment" data-fragment-index="4">
+Locally Euclidean
+</li>
+<li id="zoomOut" class="fragment" data-fragment-index="5">
+Globally not
+</li>
+<li class="fragment" data-fragment-index="6">
+Intrinsic properties
+</li>
+<ul>
+<li class="fragment" data-fragment-index="7">
+Dimension
+</li>
+<li class="fragment" data-fragment-index="8">
+Metric
+</li>
+<li class="fragment" data-fragment-index="9">
+Geodesics and geodesic distance
+</li>
+</ul>
+</ul>
+</ul>
+</div><div class="column" style="width:40%;">
+<div class="fragment" data-fragment-index="4">
+<canvas id="circleCanvas" width="400" height="400" style="background: white; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+</canvas>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const canvas = document.getElementById('circleCanvas');
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 8;
+
+    let animationFrame;
+    let startTime;
+    const duration = 1000;
+
+    function easeInOutCubic(t) {
+        //return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(2 * (1 - t), 3) / 2;
+        return t ** 0.005;
+    }
+
+    function draw(progress) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const minRadius = 150;
+        const maxRadius = 100000;
+        const radius = maxRadius - (maxRadius - minRadius) * progress;
+
+        // Draw reference line
+        ctx.strokeStyle = '#e0e0e0';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, centerY);
+        //ctx.lineTo(canvas.width, centerY);
+        ctx.stroke();
+
+        // Draw the circle
+        ctx.strokeStyle = '#667eea';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+
+        ctx.beginPath();
+        ctx.arc(centerX, centerY + radius, radius, 0, 2*Math.PI);
+        ctx.stroke();
+    }
+
+    function animate(currentTime) {
+        if (!startTime) startTime = currentTime;
+        const elapsed = currentTime - startTime;
+        const rawProgress = Math.min(elapsed / duration, 1);
+        const progress = easeInOutCubic(rawProgress);
+
+        draw(progress);
+
+        if (rawProgress < 1) {
+            animationFrame = requestAnimationFrame(animate);
+        }
+    }
+
+    function startAnimation() {
+        if (animationFrame) {
+            cancelAnimationFrame(animationFrame);
+        }
+        startTime = null;
+        draw(0); // Start with line view
+    }
+
+    // Initialize with line view
+    draw(0);
+
+    // Listen for Reveal.js fragment events
+    Reveal.on('fragmentshown', function(event) {
+        if (event.fragment.id == 'zoomOut') {
+            startAnimation();
+            animationFrame = requestAnimationFrame(animate);
+        }
+    });
+
+    Reveal.on('fragmenthidden', function(event) {
+        if (event.fragment.id == 'zoomOut') {
+            if (animationFrame) {
+                cancelAnimationFrame(animationFrame);
+            }
+            draw(0); // Reset to line view
+        }
+    });
+});
+</script>
+</div></div>
+</section>
+<section id="what-is-a-manifold-1" class="slide level2" data-transition="fade">
+<h2>What is a Manifold?</h2>
+<aside class="notes">
+<p>Nash embedding for any manifold, 2m+1</p>
+<div style="color: #ff0000;">
+<p>bent paper vs.&nbsp;flat paper example</p>
+</div>
+<p>extrinsic properties can be useful, e.g.&nbsp;by leveraging euclidean structure, e.g.&nbsp;averaging</p>
+<p>complications omitted: translation, distances</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<ul>
+<li class="fragment">Embedded manifolds
+<ul>
+<li class="fragment">Adds <em>extrinsic</em> information/properties</li>
+<li class="fragment">Many embeddings possible per manifold
+<ul>
+<li class="fragment">Choice depends on application</li>
+</ul></li>
+<li class="fragment">Example: Embedded distance (extrinsic) differs from geodesic distance (intrinsic)</li>
+</ul></li>
+<li class="fragment">Manifolds often arise from constrained variables…</li>
+</ul>
+</section>
+<section id="spheres" class="slide level2">
+<h2>Spheres</h2>
+<div class="columns">
+<div class="column" style="width:60%;">
+<ul>
+<li class="fragment"><span class="math inline">\(\mathcal{S}^{N-1} := \left\{ \boldsymbol{x} \in \mathbb{R}^N : \left\| \boldsymbol{x} \right\| = 1 \right\}\)</span></li>
+<li class="fragment">Unit vectors in <span class="math inline">\(\mathbb{R}^N\)</span></li>
+<li class="fragment"><span class="math inline">\((N-1)\)</span>-dimensional manifold</li>
+</ul>
+</div><div class="column" style="width:40%;">
+<p><img data-src="figures/sphere-alpha.png" alt="A sphere"></p>
+</div></div>
+</section>
+<section id="stiefel-manifolds" class="slide level2">
+<h2>Stiefel Manifolds</h2>
+<div class="columns">
+<div class="column" style="width:60%;">
+<ul>
+<li class="fragment"><span class="math inline">\(\text{St}(N, K) := \left\{ \boldsymbol{U} \in \mathbb{R}^{N \times K} : \boldsymbol{U}^\mathsf{T} \boldsymbol{U} = \mathbf{I} \right\}\)</span></li>
+<li class="fragment">Ordered lists of <span class="math inline">\(K\)</span> orthogonal choices from <span class="math inline">\(\mathcal{S}^{N-1}\)</span></li>
+<li class="fragment"><span class="math inline">\(\left( N - \frac{K+1}2 \right) K\)</span>-dimensional manifold</li>
+</ul>
+</div><div class="column" style="width:40%;">
+<p><img data-src="figures/stiefel-alpha.png" alt="A sphere with two orthogonal points, representing a Stiefel point"></p>
+</div></div>
+</section>
+<section id="quotient-manifolds" class="slide level2">
+<h2>Quotient Manifolds</h2>
+<div class="columns">
+<div class="column" style="width:60%;">
+<ul>
+<li class="fragment">“Divide” a manifold by an equivalence property</li>
+<li class="fragment">Example: Circle from 2D plane
+<ul>
+<li class="fragment">Equivalence property: <span class="math inline">\(\boldsymbol{u}_1 \sim \boldsymbol{u}_2 \iff \exists c &gt; 0 :\, \boldsymbol{u}_1 = c \boldsymbol{u}_2\)</span></li>
+</ul></li>
+</ul>
+</div><div class="column" style="width:40%;">
+<div class="fragment">
+<div style="text-align: center;">
+  <canvas id="quotientCanvas" width="400" height="400" style="border: 1px solid #ccc;"></canvas>
+</div>
+
+<script>
+    const canvas = document.getElementById('quotientCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+    const gridSize = 50;
+    const maxRadius = 2*Math.sqrt((centerX**2) + (centerY**2)); // Longer rays, closer to edge
+    const unitRadius = gridSize * 2; // r=1 in our coordinate system
+    
+    const numPoints = 13;
+    const frameRate = 60;
+    const rayDuration = 0.8; // seconds for ray to appear (slower)
+    const collapseDuration = 0.8; // seconds for ray to collapse (slower)
+    const pauseDuration = 0.4; // seconds to pause after point is plotted
+    const totalPointDuration = rayDuration + collapseDuration + pauseDuration;
+    
+    let currentFrame = 0;
+    let points = [];
+    
+    function drawGrid() {
+        ctx.strokeStyle = '#ddd';
+        ctx.lineWidth = 1;
+        
+        // Vertical lines
+        for (let x = centerX % gridSize; x < canvas.width; x += gridSize) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, canvas.height);
+            ctx.stroke();
+        }
+        
+        // Horizontal lines
+        for (let y = centerY % gridSize; y < canvas.height; y += gridSize) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(canvas.width, y);
+            ctx.stroke();
+        }
+    }
+    
+    function drawAxes() {
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 3;
+        
+        // X-axis
+        ctx.beginPath();
+        ctx.moveTo(0, centerY);
+        ctx.lineTo(canvas.width, centerY);
+        ctx.stroke();
+        
+        // Y-axis
+        ctx.beginPath();
+        ctx.moveTo(centerX, 0);
+        ctx.lineTo(centerX, canvas.height);
+        ctx.stroke();
+    }
+    
+    function drawRay(angle, length) {
+        ctx.strokeStyle = '#ff0000';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        const endX = centerX + length * Math.cos(angle);
+        const endY = centerY - length * Math.sin(angle); // Negative because canvas Y increases downward
+        ctx.lineTo(endX, endY);
+        ctx.stroke();
+    }
+    
+    function drawPoint(angle) {
+        const x = centerX + unitRadius * Math.cos(angle);
+        const y = centerY - unitRadius * Math.sin(angle);
+        
+        ctx.fillStyle = '#ff0000';
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.fill();
+        
+        return { x, y, angle };
+    }
+    
+    function drawArc() {
+        if (points.length < 2) return;
+        
+        ctx.strokeStyle = '#ff0000';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        
+        // Draw arc through all points
+        for (let i = 0; i < points.length; i++) {
+            if (i === 0) {
+                ctx.moveTo(points[i].x, points[i].y);
+            } else {
+                // Draw arc segment
+                const prevAngle = points[i-1].angle;
+                const currAngle = points[i].angle;
+                const startAngle = -prevAngle; // Negative because canvas Y is inverted
+                const endAngle = -currAngle;
+                
+                ctx.arc(centerX, centerY, unitRadius, startAngle, endAngle, true);
+            }
+        }
+        ctx.stroke();
+    }
+    
+    function animate() {
+        const time = currentFrame / frameRate;
+        const currentPointIndex = Math.floor(time / totalPointDuration);
+        const timeInPoint = time % totalPointDuration;
+        
+        // Clear canvas
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        // Draw grid and axes
+        drawGrid();
+        drawAxes();
+        
+        // Animate current ray/point
+        if (currentPointIndex < numPoints) {
+            const angle = (currentPointIndex / numPoints) * 2 * Math.PI;
+            
+            if (timeInPoint < rayDuration) {
+                // Phase 1: Draw growing ray
+                const progress = timeInPoint / rayDuration;
+                const length = maxRadius * progress;
+                drawRay(angle, length);
+            } else if (timeInPoint < rayDuration + collapseDuration) {
+                // Phase 2: Draw collapsing ray - shrink from both ends
+                const collapseProgress = (timeInPoint - rayDuration) / collapseDuration;
+                
+                // Calculate start and end points that move toward unitRadius
+                const innerRadius = unitRadius * collapseProgress;
+                const outerRadius = maxRadius * (1 - collapseProgress) + unitRadius * collapseProgress;
+                
+                ctx.strokeStyle = '#ff0000';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                const startX = centerX + innerRadius * Math.cos(angle);
+                const startY = centerY - innerRadius * Math.sin(angle);
+                const endX = centerX + outerRadius * Math.cos(angle);
+                const endY = centerY - outerRadius * Math.sin(angle);
+                ctx.moveTo(startX, startY);
+                ctx.lineTo(endX, endY);
+                ctx.stroke();
+            } else {
+                // Phase 3: Pause - collapse is complete, ensure point is added
+                if (points.length === currentPointIndex) {
+                    const x = centerX + unitRadius * Math.cos(angle);
+                    const y = centerY - unitRadius * Math.sin(angle);
+                    points.push({ x, y, angle });
+                }
+            }
+        }
+        
+        // Draw existing arcs and points (after animation to ensure they're on top)
+        drawArc();
+        if ((points.length > 0) && (points.length < numPoints)) {
+            ctx.fillStyle = '#ff0000';
+            ctx.beginPath();
+            ctx.arc(points[points.length-1].x, points[points.length-1].y, 4, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        
+        if (points.length == numPoints) {
+            // Animation complete, show full circle
+            ctx.strokeStyle = '#ff0000';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, unitRadius, 0, Math.PI * 2);
+            ctx.stroke();
+            
+            //// Draw all points
+            //for (let i = 0; i < numPoints; i++) {
+            //    const angle = (i / numPoints) * 2 * Math.PI;
+            //    drawPoint(angle);
+            //}
+        }
+        
+        currentFrame++;
+        
+        // Loop animation
+        const totalFrames = (numPoints + 1) * totalPointDuration * frameRate;
+        if (currentFrame >= totalFrames) {
+            currentFrame = 0;
+            points = [];
+        }
+        
+        requestAnimationFrame(animate);
+    }
+    
+    animate();
+</script>
+</div>
+</div></div>
+</section>
+<section id="grassmannians" class="slide level2">
+<h2>Grassmannians</h2>
+<div class="columns">
+<div class="column" style="width:60%;">
+<ul>
+<li class="fragment"><span class="math inline">\(\text{Gr}(N, K) := \text{St}(N, K) / \sim\)</span>
+<ul>
+<li class="fragment">Equivalence property: <span class="math inline">\(\boldsymbol{U}_1 \sim \boldsymbol{U}_2 \iff \exists \boldsymbol{Q} :\, \boldsymbol{U}_1 = \boldsymbol{U}_2 \boldsymbol{Q}\)</span></li>
+</ul></li>
+<li class="fragment"><span class="math inline">\(K\)</span>-dimensional subspaces of <span class="math inline">\(N\)</span>-dimensional ambient space</li>
+<li class="fragment"><span class="math inline">\((N - K) K\)</span>-dimensional manifold</li>
+<li class="fragment"><span class="math inline">\(\mathcal{U} \in \text{Gr}(N, K)\)</span> is the subspace, <span class="math inline">\(\boldsymbol{U} \in \text{St}(N, K)\)</span> is a representative matrix
+<ul>
+<li class="fragment">Notation often abused</li>
+</ul></li>
+</ul>
+</div><div class="column" style="width:40%;">
+<p><img data-src="figures/grassmannian-alpha.png" alt="A sphere with a plane through it, representing a Stiefel point"></p>
+</div></div>
+</section>
+<section id="manifold-complications" class="slide level2">
+<h2>Manifold Complications</h2>
+<ul>
+<li>Geodesics</li>
+<li>Vector addition/subtraction</li>
+<li>Distances</li>
+<li>Averaging</li>
+<li>Translation</li>
+<li>Differentiation</li>
+</ul>
+<!--
+maybe:
+... mention how grassmannians can be embedded as (N-K)xK matrices for compactness, but NxN projectors for geometry.
+-->
+</section></section>
+<section>
+<section id="subspace-tracking-with-dynamical-models" class="title-slide slide level1 center">
+<h1>Subspace Tracking with Dynamical Models</h1>
+
+</section>
+<section id="what-is-streaming-data" class="slide level2">
+<h2>What is Streaming Data?</h2>
+<div class="columns">
+<div class="column" style="width:60%;">
+<ul>
+<li class="fragment">Setting where data is continually sampled ad infinitum
+<ul>
+<li class="fragment">Assume vectors</li>
+</ul></li>
+<li class="fragment">Algorithms learn from ever-growing data matrix in an online fashion
+<ul>
+<li class="fragment">Rows are distinct features</li>
+<li class="fragment">Columns are distinct samples</li>
+</ul></li>
+</ul>
+</div><div class="column" style="width:40%;">
+<p><img data-src="figures/streaming_data_pad0.gif" alt="An animated visual of streaming vector data"></p>
+</div></div>
+</section>
+<section id="data-model" class="slide level2">
+<h2>Data Model</h2>
+<ul>
+<li class="fragment"><span class="math inline">\(N\)</span>-dimensional streaming samples <span class="math inline">\(\boldsymbol{x}_t\)</span></li>
+<li class="fragment"><span class="math inline">\(\boldsymbol{x}_t\)</span> is drawn from time-evolving <span class="math inline">\(K\)</span>-dimensional subspace <span class="math inline">\(\mathcal{Y}_t\)</span>
+<ul>
+<li class="fragment"><span style="font-size: 0.6em">(plus noise)</span></li>
+</ul></li>
+<li class="fragment"><span class="math inline">\(N &gt; K\)</span>, and often <span class="math inline">\(N \gg K\)</span></li>
+<li class="fragment">Samples are uniformly spaced in time</li>
+<li class="fragment">Often <span class="math inline">\(\mathcal{Y}_t\)</span> evolves “smoothly” due to the underlying data physics <!--
+::: {.column width="40%"}
+TODO: gif of vectors generated on rotating subspace
+:::
+::::
+--></li>
+</ul>
+</section></section>
+<section>
+<section id="problem-estimate-the-underlying-subspace-mathcaly_t-from-noisy-streaming-samples-boldsymbolx_t" class="title-slide slide level1 center">
+<h1>Problem: Estimate the underlying subspace <span class="math inline">\(\mathcal{Y}_t\)</span> from noisy streaming samples <span class="math inline">\(\boldsymbol{x}_t\)</span></h1>
+
+</section>
+<section id="first-impressions" class="slide level2">
+<h2>First Impressions</h2>
+<aside class="notes">
+<ul>
+<li>Incremental PCA would have trouble leveraging cross-batch information efficiently</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<ul>
+<li class="fragment">Batching/windowing is necessary
+<ul>
+<li class="fragment">A single vector is insufficient to estimate a <span class="math inline">\(K\)</span>-dimensional subspace</li>
+</ul></li>
+<li class="fragment">Should leverage cross-batch information
+<ul>
+<li class="fragment"><span class="math inline">\(\mathcal{Y}_t\)</span> evolves smoothly</li>
+</ul></li>
+<li class="fragment">Should leverage manifold structure
+<ul>
+<li class="fragment">Inertial physics on the Grassmannian</li>
+</ul></li>
+</ul>
+</section>
+<section id="prior-methods" class="slide level2">
+<h2>Prior Methods</h2>
+<aside class="notes">
+<ul>
+<li>Fitting a geodesic might sound like a good idea, but trajectories are seldom perfectly inertial; this causes increased error akin to fitting a linear regression to a higher order polynomial</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<ul>
+<li class="fragment">PCA/SVD on each batch
+<ul>
+<li class="fragment">Does not leverage cross-batch information</li>
+</ul></li>
+<li class="fragment">PCA/SVD on cumulative batches
+<ul>
+<li class="fragment">Hard to adapt well to time-evolving subspace</li>
+</ul></li>
+<li class="fragment">Fit a geodesic to the batches
+<ul>
+<li class="fragment">Trajectories are rarely perfectly geodesic; error compounds</li>
+</ul></li>
+</ul>
+</section>
+<section id="our-approach-velocity-rls" class="slide level2">
+<h2>Our Approach: “Velocity RLS”</h2>
+<ul>
+<li class="fragment">Priorities
+<ul>
+<li class="fragment">Accuracy of tracking</li>
+<li class="fragment">Sufficient representative power</li>
+<li class="fragment">Computational efficiency</li>
+</ul></li>
+<li class="fragment">Inpsirations
+<ul>
+<li class="fragment">Regularized least-squares (RLS)</li>
+<li class="fragment">Inertial physics</li>
+<li class="fragment">Grassmannian mechanics</li>
+</ul></li>
+</ul>
+</section>
+<section id="the-eckart-young-mirsky-problem" class="slide level2">
+<h2>The Eckart-Young-Mirsky Problem</h2>
+<p><span class="math display">\[ \min_{\boldsymbol{Y} \in \text{Gr}(N, K)} \left\| \boldsymbol{X} - \boldsymbol{Y} \boldsymbol{Y}^\mathsf{T} \boldsymbol{X} \right\| \]</span></p>
+<ul>
+<li class="fragment">Solution <span class="math inline">\(\boldsymbol{Y}\)</span> is the best subspace for data batch <span class="math inline">\(\boldsymbol{X}\)</span></li>
+<li class="fragment">Used in PCA</li>
+<li class="fragment">However, we have many batches to process…</li>
+</ul>
+</section>
+<section id="adding-regularization" class="slide level2">
+<h2>Adding Regularization</h2>
+<p><span class="math display">\[ \min_{\forall t \,:\, \boldsymbol{Y}_t \in \text{Gr}(N, K)} \sum_{t=1}^T \left\| \boldsymbol{X}_t - \boldsymbol{Y}_t \boldsymbol{Y}_t^\mathsf{T} \boldsymbol{X}_t \right\|_{\mathrm{F}}^2 + \lambda F\left( \left\{ \boldsymbol{Y}_t \right\}_{t=1}^T \right) \]</span></p>
+<ul>
+<li class="fragment">Batch streaming vectors <span class="math inline">\(\boldsymbol{x}_t\)</span> into streaming matrices <span class="math inline">\(\boldsymbol{X}_t\)</span></li>
+<li class="fragment">Optimize jointly over all batches</li>
+<li class="fragment">Regularizer <span class="math inline">\(F\)</span> leverages cross-batch information</li>
+</ul>
+</section>
+<section id="choice-of-regularizer-f" class="slide level2">
+<h2>Choice of Regularizer <span class="math inline">\(F\)</span></h2>
+<aside class="notes">
+<ul>
+<li>Compromise between penalizing velocity (poor performance on common geodesic trajectories) and penalizing jerk+ (much more compute)</li>
+<li>Changing (diff-of-projs / diff-of-parallel-transpo-of-logs) did not appreciably change the results on our numerical experiments</li>
+<li>Note that we’re sweeping a lot of the manifold complexities under the rug for simplicity here</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<ul>
+<li class="fragment">Penalize acceleration on the Grassmannian
+<ul>
+<li class="fragment">Modeled on inertial physics</li>
+</ul></li>
+<li class="fragment">Velocity proxy: <em>Difference-of-Projectors</em>
+<ul>
+<li class="fragment"><span class="math inline">\(\boldsymbol{Y}_{t+1} \boldsymbol{Y}_{t+1}^\mathsf{T} - \boldsymbol{Y}_t \boldsymbol{Y}_t^\mathsf{T}\)</span></li>
+<li class="fragment">More computationally efficient than geodesic velocity
+<ul>
+<li class="fragment">Yet still agrees up to first order!</li>
+</ul></li>
+</ul></li>
+<li class="fragment">Acceleration proxy <span class="math inline">\(\implies \boldsymbol{Y}_{t+2} \boldsymbol{Y}_{t+2}^\mathsf{T} - 2 \boldsymbol{Y}_{t+1} \boldsymbol{Y}_{t+1}^\mathsf{T} + \boldsymbol{Y}_t \boldsymbol{Y}_t^\mathsf{T}\)</span></li>
+</ul>
+</section>
+<section id="choice-of-regularizer-f-1" class="slide level2" data-transition="fade">
+<h2>Choice of Regularizer <span class="math inline">\(F\)</span></h2>
+<p><span class="math display">\[ F\left( \left\{ \boldsymbol{Y}_t \right\}_{t=1}^T \right) = \sum_{t=1}^{T-2} \left\| \boldsymbol{Y}_{t+2} \boldsymbol{Y}_{t+2}^\mathsf{T} - 2 \boldsymbol{Y}_{t+1} \boldsymbol{Y}_{t+1}^\mathsf{T} + \boldsymbol{Y}_t \boldsymbol{Y}_t^\mathsf{T} \right\|_{\mathrm{F}}^2 \]</span></p>
+<ul>
+<li class="fragment">Penalizes acceleration across the entire trajectory</li>
+<li class="fragment">Minimal coupling between summands
+<ul>
+<li class="fragment">More amenable to parallel processing</li>
+</ul></li>
+</ul>
+</section>
+<section id="numerical-results" class="slide level2">
+<h2>Numerical Results</h2>
+<aside class="notes">
+<ul>
+<li>Analogy for why error is larger on the ends: think long hair on a table, gravity pulls on all mass equally but the middle can’t be too high because it’s being pulled down on both sides. The ends are free to stick up a bit though because they have one free side.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div style="text-align: center;">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<img data-src="figures/man_rls_narrowband11.png" class="r-stretch" alt="Comparison of errors between 'Velocity RLS,' 'Batch 2d-SVD', and 'Single Geodesic Fit.'">
+<figcaption>Velocity RLS outperforms batched SVD and single geodesic fit on an antenna array processing data</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section id="omissions" class="slide level2">
+<h2>Omissions</h2>
+<ul>
+<li>First-order manifold quantities</li>
+<li>Parallel transport</li>
+<li>Simplified gradient computation</li>
+<li>Manifold-constrained gradient descent</li>
+<li>Parallel programming of the optimization</li>
+<li>Position RLS</li>
+<li>Missing data case</li>
+<li>Online updating (á la Kalman filtering)</li>
+</ul>
+</section>
+<section id="wrap-up" class="slide level2">
+<h2>Wrap-Up</h2>
+<ul>
+<li class="fragment"><a href="https://arxiv.org/abs/2402.10352">Paper Link: “Subspace Tracking with Dynamical Models on the Grassmannian”</a></li>
+<li class="fragment">Physics-inspired subspace tracking algorithm</li>
+</ul>
+</section></section>
+<section>
+<section id="rapid-grassmannian-averaging" class="title-slide slide level1 center">
+<h1>Rapid Grassmannian Averaging</h1>
+
+</section>
+<section id="what-is-averaging" class="slide level2">
+<h2>What is Averaging?</h2>
+<aside class="notes">
+<ul>
+<li>“you’ve almost certainly used averages in your work/life”</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<ul>
+<li class="fragment">Computing a central point from a collection of points</li>
+<li class="fragment">Examples in 1D
+<ul>
+<li class="fragment">Median</li>
+<li class="fragment">Arithmetic Mean</li>
+<li class="fragment">Geometric Mean</li>
+</ul></li>
+<li class="fragment">Many uses
+<ul>
+<li class="fragment">A summary statistic</li>
+<li class="fragment">Center of mass</li>
+<li class="fragment">Consensus agreement over a network…</li>
+</ul></li>
+</ul>
+</section>
+<section id="multi-dimensional-euclidean-averages" class="slide level2">
+<h2>Multi-Dimensional Euclidean Averages</h2>
+<aside class="notes">
+<ul>
+<li>mode is also an average, minimizing sum of “L0” distances</li>
+<li>also exotic and hybrid averages, like element-wise medians, using Lp norms, etc.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="columns">
+<div class="column" style="width:60%;">
+<ul>
+<li class="fragment">Geometric Median
+<ul>
+<li class="fragment">Minimizes sum of absolute distances</li>
+</ul></li>
+<li class="fragment">Arithmetic Mean
+<ul>
+<li class="fragment">Minimizes sum of squared distances</li>
+<li class="fragment"><span class="math inline">\(\bar{\boldsymbol{x}} = \frac1M \sum_{m=1}^M \boldsymbol{x}_m\)</span></li>
+<li class="fragment">Arguably most common/important</li>
+</ul></li>
+<li class="fragment">Scale-invariant, translation-equivariant, isotropic, order-invariant</li>
+</ul>
+</div><div class="column" style="width:40%;">
+<div id="median_mean_vis" style="width: 100%; height: 400px; margin-top: 20px;">
+
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Five example points
+    const points = [
+      {x: 50, y: 50},
+      {x: 400, y: 100},
+      {x: 100, y: 150},
+      {x: 450, y: 250},
+      {x: 150, y: 300}
+    ];
+
+    // Calculate arithmetic mean
+    const mean = {
+      x: points.reduce((sum, p) => sum + p.x, 0) / points.length,
+      y: points.reduce((sum, p) => sum + p.y, 0) / points.length
+    };
+
+    // Calculate geometric median using Weiszfeld's algorithm
+    function calculateGeometricMedian(pts, iterations = 50) {
+      let gm = {...mean}; // Start from arithmetic mean
+      
+      for (let i = 0; i < iterations; i++) {
+        let numeratorX = 0, numeratorY = 0, denominator = 0;
+        
+        for (let p of pts) {
+          const dist = Math.sqrt((p.x - gm.x) ** 2 + (p.y - gm.y) ** 2);
+          if (dist > 0.001) {
+            numeratorX += p.x / dist;
+            numeratorY += p.y / dist;
+            denominator += 1 / dist;
+          }
+        }
+        
+        if (denominator > 0) {
+          gm = {x: numeratorX / denominator, y: numeratorY / denominator};
+        }
+      }
+      
+      return gm;
+    }
+
+    const geometricMedian = calculateGeometricMedian(points);
+
+    // Create SVG
+    const viz = document.getElementById('median_mean_vis');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('width', '600');
+    svg.setAttribute('height', '400');
+    svg.setAttribute('viewBox', '0 0 600 400');
+    viz.appendChild(svg);
+
+    // Create lines group
+    const linesGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    svg.appendChild(linesGroup);
+
+    // Create lines
+    const lines = points.map((p, i) => {
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', p.x);
+      line.setAttribute('y1', p.y);
+      line.setAttribute('x2', geometricMedian.x);
+      line.setAttribute('y2', geometricMedian.y);
+      line.setAttribute('stroke', '#999');
+      line.setAttribute('stroke-width', '2');
+      linesGroup.appendChild(line);
+      return line;
+    });
+
+    // Draw data points
+    points.forEach(p => {
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circle.setAttribute('cx', p.x);
+      circle.setAttribute('cy', p.y);
+      circle.setAttribute('r', '6');
+      circle.setAttribute('fill', '#2563eb');
+      svg.appendChild(circle);
+    });
+
+    // Create center point (starts at geometric median)
+    const centerPoint = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    centerPoint.setAttribute('cx', geometricMedian.x);
+    centerPoint.setAttribute('cy', geometricMedian.y);
+    centerPoint.setAttribute('r', '8');
+    centerPoint.setAttribute('fill', '#dc2626');
+    centerPoint.setAttribute('stroke', 'white');
+    centerPoint.setAttribute('stroke-width', '2');
+    svg.appendChild(centerPoint);
+
+    // Animation function
+    function animateToMean() {
+      const duration = 1000; // 1 second
+      const startTime = performance.now();
+      const startX = geometricMedian.x;
+      const startY = geometricMedian.y;
+      const deltaX = mean.x - startX;
+      const deltaY = mean.y - startY;
+      
+      function animate(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        
+        // Easing function (ease-in-out)
+        const eased = progress < 0.5
+          ? 2 * progress * progress
+          : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+        
+        const currentX = startX + deltaX * eased;
+        const currentY = startY + deltaY * eased;
+        
+        // Update center point
+        centerPoint.setAttribute('cx', currentX);
+        centerPoint.setAttribute('cy', currentY);
+        
+        // Update lines
+        lines.forEach((line, i) => {
+          line.setAttribute('x2', currentX);
+          line.setAttribute('y2', currentY);
+        });
+        
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        }
+      }
+      
+      requestAnimationFrame(animate);
+    }
+
+    // Animation function to return to geometric median
+    function animateToMedian() {
+      const duration = 1000; // 1 second
+      const startTime = performance.now();
+      const startX = parseFloat(centerPoint.getAttribute('cx'));
+      const startY = parseFloat(centerPoint.getAttribute('cy'));
+      const deltaX = geometricMedian.x - startX;
+      const deltaY = geometricMedian.y - startY;
+      
+      function animate(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        
+        // Easing function (ease-in-out)
+        const eased = progress < 0.5
+          ? 2 * progress * progress
+          : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+        
+        const currentX = startX + deltaX * eased;
+        const currentY = startY + deltaY * eased;
+        
+        // Update center point
+        centerPoint.setAttribute('cx', currentX);
+        centerPoint.setAttribute('cy', currentY);
+        
+        // Update lines
+        lines.forEach((line, i) => {
+          line.setAttribute('x2', currentX);
+          line.setAttribute('y2', currentY);
+        });
+        
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        }
+      }
+      
+      requestAnimationFrame(animate);
+    }
+
+    let geomMedianFlag = false;
+
+    // Listen for fragment events
+    Reveal.on('fragmentshown', (event) => {
+      if (event.fragment.textContent.includes('Geometric Median')) {
+        if(geomMedianFlag) {
+            animateToMedian();
+        }
+        geomMedianFlag = true;
+      }
+      if (geomMedianFlag && event.fragment.textContent.includes('Arithmetic Mean')) {
+        animateToMean();
+      }
+    });
+    Reveal.on('fragmenthidden', (event) => {
+      if (geomMedianFlag && event.fragment.textContent.includes('Arithmetic Mean')) {
+        animateToMedian();
+      }
+    });
+
+});
+</script>
+</div></div>
+</section>
+<section id="average-consensus-ac" class="slide level2">
+<h2>Average Consensus (AC)</h2>
+<aside class="notes">
+<ul>
+<li>AC is ubiquitous in decentralized optimization</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<ul>
+<li class="fragment">Technique to estimate an arithmetic mean over a decentralized network
+<ul>
+<li class="fragment">Scalable; no central coordination</li>
+<li class="fragment">Element-wise on tensor data</li>
+</ul></li>
+<li class="fragment">Leverages efficient <span class="math inline">\(\boldsymbol{W} \boldsymbol{x}\)</span> computation</li>
+<li class="fragment">Chooses <span class="math inline">\(\boldsymbol{W}\)</span> s.t. <span class="math inline">\(\boldsymbol{W}^t \boldsymbol{x} \underset{t}{\to} \boldsymbol{1} \bar{x}\)</span> rapidly. <!--
+::: {.column width="40%"}
+TODO: animation of AC
+:::
+::::
+--></li>
+</ul>
+</section>
+<section id="data-model-1" class="slide level2">
+<h2>Data Model</h2>
+<ul>
+<li class="fragment"><span class="math inline">\(M\)</span> agents on a decentralized network</li>
+<li class="fragment">Each agent has a sample point <span class="math inline">\(\mathcal{U}_m \in \text{Gr}(N, K)\)</span></li>
+<li class="fragment"><span class="math inline">\(N \gg K\)</span> <!--
+::: {.column width="40%"}
+TODO: figure of each agent holding a tall subspace matrix
+:::
+::::
+--></li>
+</ul>
+</section></section>
+<section>
+<section id="problem-compute-an-average-point-barmathcalu-in-textgrn-k-of-points-left-mathcalu_m-right_m1m" class="title-slide slide level1 center">
+<h1>Problem: Compute an average point <span class="math inline">\(\bar{\mathcal{U}} \in \text{Gr}(N, K)\)</span> of points <span class="math inline">\(\left\{ \mathcal{U}_m \right\}_{m=1}^M\)</span></h1>
+
+</section>
+<section id="averaging-on-manifolds" class="slide level2">
+<h2>Averaging on Manifolds</h2>
+<ul>
+<li class="fragment">Euclidean structure dissolves
+<ul>
+<li class="fragment">Convenient computation <span class="math inline">\(\frac1M \sum_{m=1}^M \boldsymbol{x}_m\)</span> is gone</li>
+<li class="fragment">Different averages with different properties</li>
+</ul></li>
+</ul>
+</section>
+<section id="fréchet-mean" class="slide level2">
+<h2>Fréchet mean</h2>
+<ul>
+<li class="fragment">Arguably most generic</li>
+<li class="fragment">Applicable to any Riemannian manifold</li>
+<li class="fragment">Minimizes sum of squared geodesic distances</li>
+<li class="fragment">Computationally intense for many manifolds
+<ul>
+<li class="fragment">Grassmannians</li>
+</ul></li>
+<li class="fragment">Unsuitable for AC for Grassmannians
+<ul>
+<li class="fragment">Does not split element-wise</li>
+</ul></li>
+</ul>
+</section>
+<section id="induced-arithmetic-mean-iam" class="slide level2">
+<h2>Induced Arithmetic Mean (IAM)</h2>
+<div class="columns">
+<div class="column" style="width:60%;">
+<ul>
+<li class="fragment" data-fragment-index="1">
+Applicable to embedded manifolds
+</li>
+<li class="fragment" data-fragment-index="2">
+Procedure
+</li>
+<ol>
+<li class="fragment" data-fragment-index="3">
+Compute arithmetic mean in the Euclidean embedding space
+</li>
+<li class="fragment" data-fragment-index="4">
+Project back to the manifold
+</li>
+</ol>
+<li class="fragment" data-fragment-index="5">
+Step 1 is amenable to AC!
+</li>
+<li class="fragment" data-fragment-index="6">
+Depends critically on embedding choice
+</li>
+<ul>
+<li class="fragment" data-fragment-index="7">
+Proper choice can be comparable to Fréchet mean
+</li>
+</ul>
+</ul>
+</div><div class="column" style="width:40%;">
+<div class="r-stack">
+<div class="fragment" data-fragment-index="2">
+<p><img data-src="figures/iam_circle_0.png" class="fragment fade-out" data-fragment-index="3" alt="Points on a circle"></p>
+</div>
+<div class="fragment" data-fragment-index="3">
+<p><img data-src="figures/iam_circle_1.png" class="fragment fade-out" data-fragment-index="4" alt="Arithmetic mean of points on a circle"></p>
+</div>
+<div class="fragment" data-fragment-index="4">
+<p><img data-src="figures/iam_circle_2.png" class="fragment fade-out" data-fragment-index="5" alt="IAM of points on a circle"></p>
+</div>
+</div>
+</div></div>
+</section>
+<section id="grassmannian-iam" class="slide level2">
+<h2>Grassmannian IAM</h2>
+<ul>
+<li class="fragment">Natural embedding: <em>Projectors</em></li>
+<li class="fragment">Step 2 of IAM can be done <em>spectrally</em>
+<ul>
+<li class="fragment"><span class="math inline">\(\bar{\boldsymbol{P}} := \frac1M \sum_{m=1}^M \boldsymbol{U}_m \boldsymbol{U}_m^\mathsf{T}\)</span></li>
+<li class="fragment"><span class="math inline">\(\bar{\boldsymbol{U}}\)</span> is the leading <span class="math inline">\(K\)</span> eigenvectors of <span class="math inline">\(\bar{\boldsymbol{P}}\)</span></li>
+</ul></li>
+<li class="fragment">Issue: <span class="math inline">\(N^2\)</span> is big (<span class="math inline">\(N \gg K\)</span>)
+<ul>
+<li class="fragment">How to locally instantiate <span class="math inline">\(\boldsymbol{U}_m \boldsymbol{U}_m^\mathsf{T}\)</span>?</li>
+<li class="fragment">How to communicate <span class="math inline">\(\bar{\boldsymbol{P}}\)</span> over the network?</li>
+</ul></li>
+</ul>
+</section>
+<section id="matrix-free-methods" class="slide level2">
+<h2>“Matrix-Free” Methods</h2>
+<ul>
+<li class="fragment">Never instantiate <span class="math inline">\(\boldsymbol{U}_m \boldsymbol{U}_m^\mathsf{T}\)</span> nor <span class="math inline">\(\bar{\boldsymbol{P}}\)</span></li>
+<li class="fragment">Learn <span class="math inline">\(\bar{\mathcal{U}}\)</span> from <span class="math inline">\(\bar{\boldsymbol{P}} \boldsymbol{x}\)</span> quantities
+<ul>
+<li class="fragment">More on that later…</li>
+</ul></li>
+</ul>
+</section>
+<section id="matrix-free-methods-1" class="slide level2" data-transition="fade">
+<h2>“Matrix-Free” Methods</h2>
+<ul>
+<li class="fragment">Compute <span class="math inline">\(\boldsymbol{y} = \bar{\boldsymbol{P}} \boldsymbol{x}\)</span> as follows
+<ol type="1">
+<li class="fragment">Each agent begins with identical copy <span class="math inline">\(\boldsymbol{x}_m = \boldsymbol{x}\)</span></li>
+<li class="fragment">Each agent locally computes <span class="math inline">\(\boldsymbol{a}_m = \boldsymbol{U}_m^\mathsf{T} \boldsymbol{x}_m\)</span></li>
+<li class="fragment">Each agent locally computes <span class="math inline">\(\boldsymbol{b}_m = \boldsymbol{U}_m \boldsymbol{a}_m\)</span></li>
+<li class="fragment">Use AC on to get copies <span class="math inline">\(\boldsymbol{y}_m = \text{AC}\left( \left\{ \boldsymbol{b}_m \right\}_{m=1}^M \right)\)</span></li>
+</ol></li>
+<li class="fragment">Memory and communication complexities are only <span class="math inline">\(O(N)\)</span></li>
+<li class="fragment">Chain <span class="math inline">\(t\)</span> rounds of <span class="math inline">\(\bar{\boldsymbol{P}} \boldsymbol{x}\)</span> computations and <span class="math inline">\(f_t\left( \bar{\boldsymbol{P}} \right) \boldsymbol{x}\)</span> is achievable
+<ul>
+<li class="fragment"><span class="math inline">\(f_t\)</span> is a <span class="math inline">\(t\)</span>th order matrix polynomial</li>
+</ul></li>
+</ul>
+</section>
+<section id="learning-barmathcalu-from-f_tleft-barboldsymbolp-right-boldsymbolx" class="slide level2">
+<h2>Learning <span class="math inline">\(\bar{\mathcal{U}}\)</span> from <span class="math inline">\(f_t\left( \bar{\boldsymbol{P}} \right) \boldsymbol{x}\)</span></h2>
+<ul>
+<li class="fragment">Recall: <span class="math inline">\(\bar{\boldsymbol{U}}\)</span> is the leading <span class="math inline">\(K\)</span> eigenvectors of <span class="math inline">\(\bar{\boldsymbol{P}}\)</span></li>
+<li class="fragment">Sylvester’s Formula: <span class="math inline">\(f_t\left( \boldsymbol{V} \boldsymbol{\Lambda} \boldsymbol{V}^\mathsf{T} \right) = \boldsymbol{V} f_t\left( \boldsymbol{\Lambda} \right) \boldsymbol{V}^\mathsf{T}\)</span></li>
+<li class="fragment">The perfect <span class="math inline">\(f_t\)</span>
+<ul>
+<li class="fragment">Maps leading <span class="math inline">\(K\)</span> eigenvalues of <span class="math inline">\(\bar{\boldsymbol{P}}\)</span> to 1</li>
+<li class="fragment">Maps trailing eigenvalues of <span class="math inline">\(\bar{\boldsymbol{P}}\)</span> to 0</li>
+<li class="fragment"><span class="math inline">\(\implies f_t\left( \bar{\boldsymbol{P}} \right) = \bar{\boldsymbol{U}} \bar{\boldsymbol{U}}^\mathsf{T}\)</span></li>
+<li class="fragment">Issue: Eigenvalues of <span class="math inline">\(\bar{\boldsymbol{P}}\)</span> are unknown
+<ul>
+<li class="fragment">… or are they?</li>
+</ul></li>
+</ul></li>
+</ul>
+</section>
+<section id="leveraging-grassmannian-structure" class="slide level2">
+<h2>Leveraging Grassmannian Structure</h2>
+<ul>
+<li class="fragment">Practical Grassmannian data induces a “dual-banded” <span class="math inline">\(\bar{\boldsymbol{P}}\)</span>
+<ul>
+<li class="fragment">Large gap between leading and trailing eigenvalues</li>
+<li class="fragment">Polynomial <span class="math inline">\(f_t\)</span> need only isolate the bands
+<ul>
+<li class="fragment">It turns out, mathematically, only the “stop-band” matters</li>
+</ul></li>
+</ul></li>
+<li class="fragment">Which <span class="math inline">\(f_t\)</span> is optimal?</li>
+</ul>
+</section>
+<section id="leveraging-grassmannian-structure-1" class="slide level2" data-transition="fade">
+<h2>Leveraging Grassmannian Structure</h2>
+<div id="thm-rgrav" class="theorem">
+<p><span class="theorem-title"><strong>Theorem 1 (Optimal Polynomial)</strong></span> For <span class="math inline">\(t \geq 1\)</span>, the minimization problem <span class="math display">\[ \underset{f_t \in \mathcal{P}_t'}{\text{minimize}} \frac{\max_{\lambda \in [0, \alpha]} \left| f_t(\lambda) \right|}{\min_{\lambda \in [\beta, 1]} \left| f_t(\lambda) \right|} \]</span> where <span class="math inline">\(\mathcal{P}_t'\)</span> is the set of <span class="math inline">\(t\)</span>th order polynomials such that <span class="math inline">\(f_t(0) = 0\)</span> and <span class="math inline">\(f_t(1) = 1\)</span>, is solved by a modification of a Chebyshev polynomial of the first kind.<sup>1</sup></p>
+</div>
+<aside><ol class="aside-footnotes"><li id="fn1"><p>Omitted due to complexity/size. See our paper “Rapid Grassmannian Averaging with Chebyshev Polynomials” for more details.</p></li></ol></aside></section>
+<section id="leveraging-grassmannian-structure-2" class="slide level2" data-transition="fade">
+<h2>Leveraging Grassmannian Structure</h2>
+<div style="text-align: center;">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<img data-src="figures/chebyshev-poly.png" class="r-stretch" style="width:60.0%">
+<figcaption>Modified Chebyshev polynomial visualized for increasing <span class="math inline">\(t\)</span></figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section id="finishing-touches" class="slide level2">
+<h2>Finishing Touches</h2>
+<ul>
+<li class="fragment">Replace <span class="math inline">\(\boldsymbol{x} \in \mathbb{R}^N\)</span> with <span class="math inline">\(\boldsymbol{X} \in \mathbb{R}^{N \times K}\)</span></li>
+<li class="fragment"><span class="math inline">\(\implies f_t\left( \bar{\boldsymbol{P}} \right) \boldsymbol{X} \to \bar{\boldsymbol{U}} \boldsymbol{A}\)</span>
+<ul>
+<li class="fragment"><span class="math inline">\(\boldsymbol{A} \in \mathbb{R}^{K \times K}\)</span></li>
+<li class="fragment"><span class="math inline">\(\det\left( \boldsymbol{A} \right) \neq 0 \text{ a.s.}\)</span></li>
+</ul></li>
+<li class="fragment"><span class="math inline">\(\implies \text{QR}\left( f_t\left( \bar{\boldsymbol{P}} \right) \boldsymbol{X} \right) \to \bar{\boldsymbol{U}}\)</span>
+<ul>
+<li class="fragment"><span style="font-size:0.6em">(modulo Grassmannian quotient)</span></li>
+</ul></li>
+<li class="fragment">Essentially completes the RGrAv (Rapid Grassmannian Averaging) algorithm</li>
+</ul>
+</section>
+<section id="omissions-1" class="slide level2">
+<h2>Omissions</h2>
+<ul>
+<li>Convenient approximate Chebyshev recurrence</li>
+<li>Gradient tracking</li>
+<li>StableQR</li>
+<li>Numerical stability</li>
+<li><span class="math inline">\(\alpha\)</span> heuristic</li>
+<li>Finite vs.&nbsp;Asymptotic RGrAv</li>
+<li>Centralized RGrAv</li>
+</ul>
+</section>
+<section id="wrap-up-1" class="slide level2">
+<h2>Wrap-Up</h2>
+<aside class="notes">
+<ul>
+<li>prior methods that apply to generic embedded manifolds</li>
+<li>closest prior method is Sarlette and Sepulchre for connected compact homogeneous manifolds generally</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<ul>
+<li class="fragment"><a href="https://arxiv.org/abs/2410.08956">Paper Link: “Rapid Grassmannian Averaging with Chebyshev Polynomials”</a></li>
+<li class="fragment">First to leverage Grassmannian structure for decentralized averaging</li>
+<li class="fragment">Future Directions
+<ul>
+<li class="fragment">Other manifold algorithms for HPC</li>
+<li class="fragment">Accelerating computation of the “natural” manifold quantities
+<ul>
+<li class="fragment">Geodesic distance</li>
+<li class="fragment">Logarithmic/Exponential maps</li>
+</ul></li>
+</ul></li>
+</ul>
+</section></section>
+<section>
+<section id="decentralized-antenna-array-processing" class="title-slide slide level1 center">
+<h1>Decentralized Antenna Array Processing</h1>
+
+</section>
+<section id="what-is-antenna-array-processing" class="slide level2">
+<h2>What is Antenna Array Processing?</h2>
+<aside class="notes">
+<ul>
+<li>consider only receiver for simplicity</li>
+<li>possibly mention that hardware limitations may force decentralized computing across the array</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="columns">
+<div class="column" style="width:60%;">
+<h3 id="basics">Basics</h3>
+<ul>
+<li class="fragment" data-fragment-index="1">
+Many antennas connected to form a <em>subarray</em>
+</li>
+<li class="fragment" data-fragment-index="2">
+Subarrays are connected to form an <em>array</em>
+</li>
+<li class="fragment" data-fragment-index="3">
+Incident signals hit the array as a plane wave
+</li>
+<li class="fragment" data-fragment-index="4">
+Antenna readings at an instant is an <em>array snapshot</em>
+</li>
+</ul>
+</div><div class="column" style="width:40%;">
+<div class="r-stack">
+<p><img data-src="figures/antenna_array_0_subarray.png" class="fragment" data-fragment-index="1" alt="An antenna subarray"></p>
+<p><img data-src="figures/antenna_array_0_array.png" class="fragment" data-fragment-index="2" alt="An antenna array made up of subarrays"></p>
+<p><img data-src="figures/antenna_array_0_wave.gif" class="fragment" data-fragment-index="3" alt="A wave hitting an antenna array"></p>
+<p><img data-src="figures/antenna_array_0_snapshot.png" class="fragment" data-fragment-index="4" alt="An array snapshot"></p>
+</div>
+</div></div>
+</section>
+<section id="what-is-antenna-array-processing-1" class="slide level2" data-transition="fade">
+<h2>What is Antenna Array Processing?</h2>
+<aside class="notes">
+<ul>
+<li>remember, number of basis functions needed depends only on <span class="math inline">\(T\)</span> and <span class="math inline">\(\Omega\)</span>. <span class="math inline">\(N\)</span> can grow huge.</li>
+<li>no noise yet</li>
+<li>small basis means dimensionality reduction potential!</li>
+<li>basis depends on angle only, hence the <span class="math inline">\(\boldsymbol{\theta}\)</span></li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="columns">
+<div class="column" style="width:60%;">
+<h3 id="single-source">Single Source</h3>
+<ul>
+<li class="fragment" data-fragment-index="1">
+Array snapshot captures delayed samples of the signal waveform
+</li>
+<ul>
+<li class="fragment" data-fragment-index="2">
+Snapshot is <em>time-limited</em>
+</li>
+</ul>
+<li class="fragment" data-fragment-index="3">
+Signal is <em>band-limited</em> (bounded frequency content)
+</li>
+<li class="fragment" data-fragment-index="4">
+<span class="math inline">\(\implies\)</span> Well approximated by a few Slepian basis functions
+</li>
+<ul>
+<li class="fragment" data-fragment-index="5">
+<span class="math inline">\(\boldsymbol{x}_t = \boldsymbol{A}_{\boldsymbol{\theta}} \boldsymbol{\alpha}_t\)</span>
+</li>
+</ul>
+</ul>
+</div><div class="column" style="width:40%;">
+<div class="r-stack">
+<div class="fragment" data-fragment-index="1">
+<p><img data-src="figures/antenna_array_0_snapshot_sampled.png" class="fragment fade-out" data-fragment-index="4" alt="An array snapshot being sampled"></p>
+</div>
+<p><img data-src="figures/slepian_reconstruction.gif" class="fragment" data-fragment-index="4" alt="A signal being reconstructed by Slepian basis functions"></p>
+</div>
+</div></div>
+</section>
+<section id="what-is-antenna-array-processing-2" class="slide level2" data-transition="fade">
+<h2>What is Antenna Array Processing?</h2>
+<aside class="notes">
+<ul>
+<li>still no noise</li>
+<li><span class="math inline">\(K\)</span> is the actual dimensionality the snapshots can be reduced to</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="columns">
+<div class="column" style="width:60%;">
+<h3 id="multiple-sources">Multiple Sources</h3>
+<ul>
+<li class="fragment">Each source has its basis <span class="math inline">\(\boldsymbol{A}_{\boldsymbol{\theta}_s} \in \mathbb{C}^{N \times K_s}\)</span></li>
+<li class="fragment">All contributions add up
+<ul>
+<li class="fragment"><span class="math inline">\(\boldsymbol{x}_t = \sum_{s=1}^S \boldsymbol{A}_{\boldsymbol{\theta}_s} \boldsymbol{\alpha}_t^{(s)}\)</span></li>
+<li class="fragment"><span class="math inline">\(K := \left( \sum_{s=1}^S K_s \right)\)</span>-dimensional effective snapshot subspace</li>
+</ul></li>
+</ul>
+</div><div class="column" style="width:40%;">
+<p><img data-src="figures/antenna_array_0_wave_multi.gif" alt="Many waves hitting an antenna array"></p>
+</div></div>
+</section>
+<section id="data-model-2" class="slide level2">
+<h2>Data Model</h2>
+<aside class="notes">
+<ul>
+<li>remind that rows are features, columns are samples</li>
+<li>“random” just means that the data being sent is unpredictable, i.e.&nbsp;genuine data</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="columns">
+<div class="column" style="width:60%;">
+<ul>
+<li class="fragment"><span class="math inline">\(M\)</span> agents (subarrays) on a decentralized network</li>
+<li class="fragment">Streaming data of <span class="math inline">\(N\)</span>-dimensional array snapshots
+<ul>
+<li class="fragment">Feature-distributed</li>
+</ul></li>
+<li class="fragment">Signals are “random”</li>
+<li class="fragment"><span class="math inline">\(K\)</span>-dimensional snapshot subspace evolves over time
+<ul>
+<li class="fragment">e.g.&nbsp;sources move</li>
+</ul></li>
+</ul>
+</div><div class="column" style="width:40%;">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="figures/streaming_data_pad75.gif" class="quarto-figure quarto-figure-center" style="width:80.0%" alt="An animated visual of decentralized streaming vector data"></p>
+</figure>
+</div>
+</div></div>
+</section></section>
+<section>
+<section id="problem-estimate-and-track-the-effective-snapshot-subspace-from-decentralized-streaming-data" class="title-slide slide level1 center">
+<h1>Problem: Estimate (and track) the effective snapshot subspace from decentralized streaming data</h1>
+
+</section>
+<section id="first-impressions-1" class="slide level2">
+<h2>First Impressions</h2>
+<aside class="notes">
+<div style="color: #ff0000;">
+<p>Y^H X helps to abstract away the decentralization</p>
+</div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<ul>
+<li class="fragment"><span class="math inline">\(\langle \boldsymbol{x}, \boldsymbol{y} \rangle\)</span> can be estimated with AC for feature-distributed <span class="math inline">\(\boldsymbol{x}, \boldsymbol{y} \in \mathbb{C}^N\)</span>
+<ul>
+<li class="fragment"><span class="math inline">\(\langle \boldsymbol{x}, \boldsymbol{y} \rangle = M \cdot \text{AC}\left( \langle \boldsymbol{x}^{(m)}, \boldsymbol{y}^{(m)} \rangle \right) = \sum_{m=1}^M \langle \boldsymbol{x}^{(m)}, \boldsymbol{y}^{(m)} \rangle\)</span></li>
+<li class="fragment">Generalization: <span class="math inline">\(\boldsymbol{Y}^\mathsf{H} \boldsymbol{X}\)</span></li>
+</ul></li>
+<li class="fragment"><span class="math inline">\(\boldsymbol{X} \boldsymbol{A}\)</span> is a local operation for feature-distributed <span class="math inline">\(\boldsymbol{X}\)</span> and <span class="math inline">\(\boldsymbol{A}\)</span> available to all agents</li>
+<li class="fragment">Process streaming samples in blocks <span class="math inline">\(\boldsymbol{X}_t \in \mathbb{C}^{N \times B}\)</span></li>
+</ul>
+</section>
+<section id="ojas-algorithm" class="slide level2">
+<h2>Oja’s Algorithm</h2>
+<aside class="notes">
+<ul>
+<li>For brevity, we’ll only discuss Oja’s algorithm as the existing work
+<ul>
+<li>omitting RDOT</li>
+<li>(before) (omitting incremental PCA, PAST, GROUSE, etc.)</li>
+</ul></li>
+<li>Oja’s is from neuroscience, 1982</li>
+<li>Extended by many spin-offs, e.g.&nbsp;AdaOja (good step sizes prescription) and Gen-Oja (fast-mixing Markov chain augmentation to base)</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<p><span class="math display">\[ \boldsymbol{U}_t \gets \text{QR}\left( \left( \mathbf{I} + \eta_t \boldsymbol{X}_t \boldsymbol{X}_t^\mathsf{H} \right) \boldsymbol{U}_{t-1} \right) \]</span></p>
+<ul>
+<li class="fragment">Famous method for subspace estimation</li>
+<li class="fragment">Matrix multiplies can decentralized with AC
+<ul>
+<li class="fragment">But also requires decentralized QR factorization</li>
+</ul></li>
+<li class="fragment">Unable to have asymptotic convergence <em>and</em> track an evolving subspace</li>
+</ul>
+</section>
+<section id="our-subspace-estimation-algorithm" class="slide level2">
+<h2>Our Subspace Estimation Algorithm</h2>
+<aside class="notes">
+<ul>
+<li><span class="math inline">\(f\)</span> can be computed either by SVD or iterated matrix polynomial</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<p><span class="math display">\[ \boldsymbol{\Upsilon}_t \gets \frac1{1+\zeta_t} \left( \boldsymbol{\Upsilon}_{t-1} + \frac{\zeta_t}{\sqrt{B}} \boldsymbol{X}_t f\left( \boldsymbol{X}_t^\mathsf{H} \boldsymbol{\Upsilon}_{t-1} \right) \right) \]</span> <span class="math display">\[ f(\boldsymbol{A}) := \underset{\boldsymbol{Q} \in \text{St}(B, K)}{\text{argmin}} \left\| \boldsymbol{A} - \boldsymbol{Q} \right\|_{\mathrm{F}} \]</span></p>
+<ul>
+<li class="fragment">Only decentralized computation is a matrix multiply</li>
+<li class="fragment"><span class="math inline">\(f\)</span> is computed locally</li>
+<li class="fragment">Can have asymptotic convergence <em>and</em> track an evolving subspace</li>
+</ul>
+
+<aside><div>
+<p>Note: <span class="math inline">\(\boldsymbol{\Upsilon}_t\)</span> is not Stiefel</p>
+</div></aside></section>
+<section id="our-subspace-estimation-algorithm-1" class="slide level2" data-transition="fade">
+<h2>Our Subspace Estimation Algorithm</h2>
+<div class="columns">
+<div class="column" style="width:60%;">
+<h3 id="intuition">Intuition</h3>
+<ul>
+<li class="fragment"><span class="math inline">\(K = B = 1\)</span>, <span class="math inline">\(\zeta_t = \frac1t\)</span>, <span class="math inline">\(\boldsymbol{x} \in \mathbb{R}^N\)</span></li>
+<li class="fragment"><span class="math inline">\(\implies \boldsymbol{\upsilon}_t = \frac1{t+1} \sum_{s=0}^t \boldsymbol{x}_s \text{sgn}\left( \boldsymbol{x}_s^\mathsf{T} \boldsymbol{\upsilon}_{s-1} \right)\)</span></li>
+<li class="fragment">Eventually samples from covariance-aligned half-space
+<ul>
+<li class="fragment"><span class="math inline">\(\boldsymbol{\upsilon}_t \to \sqrt{\frac2\pi \lambda_1} \boldsymbol{\mathrm{v}}_1\)</span></li>
+</ul></li>
+</ul>
+</div><div class="column" style="width:40%;">
+<div class="fragment">
+<div style="text-align: center;">
+  <canvas id="vectorCanvas" width="400" height="400" style="border: 1px solid #ccc;"></canvas>
+  <br>
+  <button id="buttonVecAlign" style="margin-top: 10px; padding: 10px 20px; font-size: 26px;">Pause</button>
+  <button id="buttonNextSample" style="margin-top: 10px; padding: 10px 20px; font-size: 26px;">Next Sample</button>
+</div>
+
+<script>
+function getRandomNormal() {
+    const u1 = Math.random();
+    const u2 = Math.random();
+    return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+}
+const canvas_ = document.getElementById('vectorCanvas');
+const ctx_ = canvas_.getContext('2d');
+const buttonVecAlign = document.getElementById('buttonVecAlign');
+const buttonNextSample = document.getElementById('buttonNextSample');
+
+const centerX_ = canvas_.width / 2;
+const centerY_ = canvas_.height / 2;
+const vectorLength = 50;
+
+let xX = null;
+let xY = null;
+let q = null;
+let uX = getRandomNormal();
+let uY = getRandomNormal();
+let t = 1;
+let lastAnimTime = new Date().getTime();
+
+const lambX = 1.;
+const lambY = 3.;
+const animDelay = 1000;
+
+let isPaused = false;
+let animationId;
+
+function drawVector_() {
+    // Clear canvas
+    ctx_.clearRect(0, 0, canvas_.width, canvas_.height);
+
+    // Draw coordinate axes
+    ctx_.strokeStyle = '#ddd';
+    ctx_.lineWidth = 1;
+    ctx_.beginPath();
+    ctx_.moveTo(0, centerY_);
+    ctx_.lineTo(canvas_.width, centerY_);
+    ctx_.moveTo(centerX_, 0);
+    ctx_.lineTo(centerX_, canvas_.height);
+    ctx_.stroke();
+
+    // Draw ellipse
+    const ellipseWidth = vectorLength * 0.7979 * lambX;
+    const ellipseHeight = vectorLength * 0.7979 * lambY;
+    ctx_.strokeStyle = '#bf0000';
+    ctx_.lineWidth = 2;
+    ctx_.beginPath();
+    ctx_.ellipse(centerX_, centerY_, ellipseWidth, ellipseHeight, 0, 0, 2 * Math.PI);
+    ctx_.stroke();
+
+    // MAIN VECTOR
+    let endX = centerX_ + (vectorLength * uX);
+    let endY = centerY_ - (vectorLength * uY);
+    let angle = Math.atan2(uY, uX);
+
+    ctx_.strokeStyle = '#007f00';
+    ctx_.lineWidth = 8;
+    ctx_.beginPath();
+    ctx_.moveTo(centerX_, centerY_);
+    ctx_.lineTo(endX, endY);
+    ctx_.stroke();
+
+    // Draw arrowhead
+    const arrowLength = 30;
+    const arrowAngle = Math.PI / 6;
+    ctx_.lineWidth = 5;
+    ctx_.beginPath();
+    ctx_.moveTo(endX, endY);
+    ctx_.lineTo(
+        endX - arrowLength * Math.cos(angle - arrowAngle),
+        endY + arrowLength * Math.sin(angle - arrowAngle)
+    );
+    ctx_.moveTo(endX, endY);
+    ctx_.lineTo(
+        endX - arrowLength * Math.cos(angle + arrowAngle),
+        endY + arrowLength * Math.sin(angle + arrowAngle)
+    );
+    ctx_.stroke();
+
+    // Draw orth dashed line
+    const uNorm = Math.sqrt((uX**2) + (uY**2))
+    const orthX = vectorLength * 3 * (uY / uNorm)
+    const orthY = vectorLength * 3 * (uX / uNorm)
+    ctx_.strokeStyle = '#7f7f7f';
+    ctx_.lineWidth = 2;
+    ctx_.setLineDash([8, 5]); // Dashed line pattern
+    ctx_.beginPath();
+    ctx_.moveTo(centerX_ - orthX, centerY_ - orthY);
+    ctx_.lineTo(centerX_ + orthX, centerY_ + orthY);
+    ctx_.stroke();
+    ctx_.setLineDash([]); // Reset to solid line
+
+    // SAMPLE VECTOR
+    if (q != null) {
+        endX = centerX_ + (vectorLength * xX * q);
+        endY = centerY_ - (vectorLength * xY * q);
+        angle = Math.atan2(xY * q, xX * q);
+
+        ctx_.strokeStyle = '#5f5f5f';
+        ctx_.lineWidth = 4;
+        ctx_.beginPath();
+        ctx_.moveTo(centerX_, centerY_);
+        ctx_.lineTo(endX, endY);
+        ctx_.stroke();
+
+        // Draw arrowhead
+        const arrowLength = 10;
+        const arrowAngle = Math.PI / 6;
+        ctx_.lineWidth = 2;
+        ctx_.beginPath();
+        ctx_.moveTo(endX, endY);
+        ctx_.lineTo(
+            endX - arrowLength * Math.cos(angle - arrowAngle),
+            endY + arrowLength * Math.sin(angle - arrowAngle)
+        );
+        ctx_.moveTo(endX, endY);
+        ctx_.lineTo(
+            endX - arrowLength * Math.cos(angle + arrowAngle),
+            endY + arrowLength * Math.sin(angle + arrowAngle)
+        );
+        ctx_.stroke();
+
+        if (q == -1) {
+            endX = centerX_ + (vectorLength * xX);
+            endY = centerY_ - (vectorLength * xY);
+            angle = Math.atan2(xY, xX);
+
+            ctx_.strokeStyle = '#bfbfbf';
+            ctx_.lineWidth = 4;
+            ctx_.beginPath();
+            ctx_.moveTo(centerX_, centerY_);
+            ctx_.lineTo(endX, endY);
+            ctx_.stroke();
+
+            // Draw arrowhead
+            const arrowLength = 10;
+            const arrowAngle = Math.PI / 6;
+            ctx_.lineWidth = 2;
+            ctx_.beginPath();
+            ctx_.moveTo(endX, endY);
+            ctx_.lineTo(
+                endX - arrowLength * Math.cos(angle - arrowAngle),
+                endY + arrowLength * Math.sin(angle - arrowAngle)
+            );
+            ctx_.moveTo(endX, endY);
+            ctx_.lineTo(
+                endX - arrowLength * Math.cos(angle + arrowAngle),
+                endY + arrowLength * Math.sin(angle + arrowAngle)
+            );
+            ctx_.stroke();
+        }
+    }
+
+    // Draw center point
+    ctx_.fillStyle = '#000000';
+    ctx_.beginPath();
+    ctx_.arc(centerX_, centerY_, 4, 0, 2 * Math.PI);
+    ctx_.fill();
+
+    // Display angle and components
+    ctx_.fillStyle = '#000';
+    ctx_.font = '14px monospace';
+    //ctx_.fillText(`θ = ${(angle * 180 / Math.PI).toFixed(1)}°`, 10, 20);
+    //ctx_.fillText(`x = ${Math.cos(angle).toFixed(3)}`, 10, 40);
+    //ctx_.fillText(`y = ${Math.sin(angle).toFixed(3)}`, 10, 60);
+}
+
+function animate_() {
+    if (!isPaused) {
+        const curTime = new Date().getTime();
+        if ((curTime - lastAnimTime) > animDelay) {
+            xX = lambX * getRandomNormal();
+            xY = lambY * getRandomNormal();
+            q = Math.sign((xX * uX) + (xY * uY))
+            uX = ((t * uX) + (xX * q)) / (t+1);
+            uY = ((t * uY) + (xY * q)) / (t+1);
+            t += 1;
+            lastAnimTime = curTime;
+        }
+    }
+    drawVector_();
+    animationId = requestAnimationFrame(animate_);
+}
+
+buttonVecAlign.addEventListener('click', function() {
+    if(isPaused) {
+        xX = null;
+        xY = null;
+        q = null;
+        uX = getRandomNormal();
+        uY = getRandomNormal();
+        t = 1;
+        lastAnimTime = new Date().getTime();
+    }
+    isPaused = !isPaused;
+    buttonVecAlign.textContent = isPaused ? 'Start' : 'Pause';
+});
+
+buttonNextSample.addEventListener('click', function() {
+    if(!isPaused) {
+        lastAnimTime -= animDelay;
+    }
+});
+
+// Start animation
+animate_();
+</script>
+</div>
+</div></div>
+</section>
+<section id="beam-forming" class="slide level2">
+<h2>Beam-Forming</h2>
+<ul>
+<li class="fragment">Important antenna array processing task
+<ul>
+<li class="fragment">Tune in to one direction</li>
+</ul></li>
+<li class="fragment">Requires subspace (eigenvector) information <em>and</em> eigenvalue information
+<ul>
+<li class="fragment">Append an extra algorithm step for eigenvalue information
+<ul>
+<li class="fragment">Entirely local</li>
+</ul></li>
+</ul></li>
+</ul>
+</section>
+<section id="our-covariance-estimation-algorithm" class="slide level2">
+<h2>Our Covariance Estimation Algorithm</h2>
+<p><span class="math display">\[
+\begin{aligned}
+&amp;\text{for } t=1,2,\dots \text{ do}
+\\ &amp;\quad \text{for } m=1,2,\dots,M \text{ do}
+\\ &amp;\qquad \tilde{\boldsymbol{C}}_t^{(m)} = \left( \boldsymbol{\Upsilon}_{t-1}^{(m)} \right)^\mathsf{H} \boldsymbol{X}_t^{(m)}
+\\ &amp;\qquad \boldsymbol{C}_t^{(m)} = \text{AC}\left( \left\{ \tilde{\boldsymbol{C}}_t^{(m)} \right\}_{m=1}^M \right)
+\\ &amp;\qquad \boldsymbol{\Upsilon}_t^{(m)} = \frac{1}{1 + \zeta_t} \left( \boldsymbol{\Upsilon}_{t-1}^{(m)} + \frac{\zeta_t}{\sqrt{B}} \boldsymbol{X}_t^{(m)} f\left( \left( \boldsymbol{C}_t^{(m)} \right)^\mathsf{H} \right) \right)
+\\ &amp;\qquad \boldsymbol{S}_t^{(m)} = \frac{1}{1 + \zeta_t} \left( \boldsymbol{S}_{t-1}^{(m)} + \frac{\zeta_t}{B} \boldsymbol{C}_t^{(m)} \left( \boldsymbol{C}_t^{(m)} \right)^\mathsf{H} \right)
+\end{aligned}
+\]</span></p>
+</section>
+<section id="our-covariance-estimation-algorithm-1" class="slide level2" data-transition="fade">
+<h2>Our Covariance Estimation Algorithm</h2>
+<ul>
+<li><span class="math inline">\(\boldsymbol{\Upsilon}_t^{(m)} \in \mathbb{C}^{N/M \times K}\)</span></li>
+<li><span class="math inline">\(\boldsymbol{C}_t^{(m)} \in \mathbb{C}^{K \times B}\)</span></li>
+<li><span class="math inline">\(\boldsymbol{S}_t^{(m)} \in \mathbb{C}^{K \times K}\)</span></li>
+</ul>
+</section>
+<section id="numerical-results-1" class="slide level2">
+<h2>Numerical Results</h2>
+<aside class="notes">
+<ul>
+<li>experiment is 256-antenna, 4x4 of 4x4, 10% stddev white noise, <span class="math inline">\(B=128\)</span>, 16 rounds AC <span class="math inline">\(\epsilon \approx 10^{-3}\)</span></li>
+<li>subspace error
+<ul>
+<li>subspace error goes up at the end due to AC error</li>
+<li>compared against sample covariance to demonstrate sample-efficiency</li>
+</ul></li>
+<li>beampattern
+<ul>
+<li>Quality is white in the green circle and dark nulls in the reds</li>
+</ul></li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div style="text-align: center;">
+<p><img data-src="figures/antenna_subspace_convergence.png" class="r-stretch quarto-figure quarto-figure-center" style="width:40.0%"> <img data-src="figures/antenna_beampattern.png" class="r-stretch quarto-figure quarto-figure-center" style="width:40.0%"></p>
+<p>Performance of our covariance estimation algorithm</p>
+</div>
+</section>
+<section id="omissions-2" class="slide level2">
+<h2>Omissions</h2>
+<ul>
+<li>Broad-band vs.&nbsp;narrow-band</li>
+<li>Choice of step size
+<ul>
+<li>Iteration decay for tracking</li>
+</ul></li>
+<li>Computation of <span class="math inline">\(f\)</span></li>
+<li>MVDR beam-forming</li>
+<li>Beam-weight algorithm</li>
+<li>Noise-floor estimation</li>
+<li>Rank estimation</li>
+</ul>
+</section>
+<section id="wrap-up-2" class="slide level2">
+<h2>Wrap-Up</h2>
+<aside class="notes">
+<ul>
+<li>possibly mention that we leverage grassmannian structure with <span class="math inline">\(f\)</span></li>
+<li>In particular, guarantee convergence when subspace is static</li>
+<li>prove that our algo tracks subspaces well, and better than e.g.&nbsp;Oja’s</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<ul>
+<li class="fragment">Communication- and memory-efficient low-rank covariance estimation algorithm</li>
+<li class="fragment">Low memory overhead + Decentralized = Scalable</li>
+<li class="fragment">Continued/Future Work
+<ul>
+<li class="fragment">Theoretical Convergence Guarantee(s)</li>
+<li class="fragment">Theoretical Tracking Theorem(s)</li>
+</ul></li>
+</ul>
+</section>
+<section id="conclusion" class="slide level2">
+<h2>Conclusion</h2>
+<ul>
+<li class="fragment">Grassmannians can be leveraged to better handle high-dimensional data</li>
+<li class="fragment"><strong>Subspace Tracking with Dynamical Models</strong>: A physics-inspired algorithm for subpsace tracking</li>
+<li class="fragment"><strong>Rapid Grassmannian Averaging</strong>: A computationally-efficient algorithm for decentralized Grassmannian averaging</li>
+<li class="fragment"><strong>Decentralized Antenna Array Processing</strong>: Scalable algorithms for covariance estimation and beam-forming on large antenna arrays</li>
+<li class="fragment">Thank You! <strong><em>Questions?</em></strong></li>
+</ul>
+
+</section></section>
+
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="proposal-slides_files/libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="proposal-slides_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="proposal-slides_files/libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="proposal-slides_files/libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="proposal-slides_files/libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="proposal-slides_files/libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script>
+  <script src="proposal-slides_files/libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="proposal-slides_files/libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="proposal-slides_files/libs/revealjs/plugin/search/search.js"></script>
+  <script src="proposal-slides_files/libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="proposal-slides_files/libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': true,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'chalkboard': {"buttons":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'fade',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1200,
+
+        height: 700,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>
