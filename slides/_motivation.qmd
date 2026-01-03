@@ -1,0 +1,371 @@
+
+# Motivation
+
+## The Big Data Problem
+- As time goes on
+    1. Data gets bigger
+        - Both in features and samples
+    2. Demand for compute goes up
+    3. Science/engineering advances (hopefully)
+- Continual problem: how to keep up?
+
+# Some Abridged History...
+
+<!--
+TODO?
+## Datasets Over Time
+Computer Vision
+Human Genome
+- MNIST
+- HGP
+- ImageNet
+
+## A Brief History of Computing
+- 1945: **ENIAC**: The first general purpose digital computer is completed
+- 1964: **CDC 6600**: An early supercomputer, outperformed contemporaries by 3x, leveraged parallel processing
+- 1993: TOP500 begins
+- 1998: MNIST
+- 2004: Google MapReduce
+- 2009: ImageNet-1K
+
+
+
+-->
+
+## Wireless Communication Milestones
+::: {.notes}
+- "Antennas" are the number of antennas used commonly for the technology. This does of course vary from case to case.
+- "Data Rates" are the maximal data rates available on the technology.
+:::
+:::: {.columns}
+::: {.column width="70%"}
+<table style="/*font-size: 28pt;*/">
+    <thead>
+        <tr>
+            <th style="white-space: nowrap;">Technology</th>
+            <th style="white-space: nowrap;">Year</th>
+            <th style="white-space: nowrap;">Antennas</th>
+            <th style="white-space: nowrap;">Data Rate</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr class="fragment" data-fragment-index="1">
+            <td style="text-align: center;">2G</td>
+            <td style="text-align: right;">1991</td>
+            <td style="text-align: right;">1</td>
+            <td style="text-align: right;">18 KB/s</td>
+        </tr>
+        <tr class="fragment" data-fragment-index="2">
+            <td style="text-align: center;">3G</td>
+            <td style="text-align: right;">1998</td>
+            <td style="text-align: right;">1</td>
+            <td style="text-align: right;">1 MB/s</td>
+        </tr>
+        <tr class="fragment" data-fragment-index="3">
+            <td style="text-align: center;">4G</td>
+            <td style="text-align: right;">2009</td>
+            <td style="text-align: right;">4</td>
+            <td style="text-align: right;">125 MB/s</td>
+        </tr>
+        <tr class="fragment" data-fragment-index="4">
+            <td style="text-align: center;">5G</td>
+            <td style="text-align: right;">2019</td>
+            <td style="text-align: right;">64</td>
+            <td style="text-align: right;">2.5 GB/s</td>
+        </tr>
+        <tr class="fragment" data-fragment-index="5">
+            <td style="text-align: center;">6G</td>
+            <td style="text-align: right;">~2028</td>
+            <td style="text-align: right;">~4096</td>
+            <td style="text-align: right;">~125 GB/s</td>
+        </tr>
+    </tbody>
+</table>
+:::
+::: {.column width="30%"}
+<div id="wireless-comm-timeline-chart"></div>
+:::
+::::
+::: aside
+Sources:
+**<u>[[1]](https://en.wikipedia.org/wiki/List_of_wireless_network_technologies)</u>**
+**<u>[[2]](https://en.wikipedia.org/wiki/2G)</u>**
+**<u>[[3]](https://en.wikipedia.org/wiki/3G)</u>**
+**<u>[[4]](https://en.wikipedia.org/wiki/4G)</u>**
+**<u>[[5]](https://en.wikipedia.org/wiki/5G)</u>**
+**<u>[[6]](https://en.wikipedia.org/wiki/6G)</u>**
+**<u>[[7]](https://www.globenewswire.com/news-release/2025/10/08/3163110/28124/en/6G-Market-Outlook-2026-2036-Sub-THz-Networks-AI-Integration-and-Non-Terrestrial-Systems-Drive-300-Billion-Opportunity.html)</u>**
+:::
+
+```{=html}
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const data = [
+        {year: NaN, antennas: NaN, dataRate: NaN},
+        {year: 1991, antennas: 1, dataRate: 0.018},
+        {year: 1998, antennas: 1, dataRate: 1.},
+        {year: 2009, antennas: 4, dataRate: 125.},
+        {year: 2019, antennas: 64, dataRate: 2.5e3},
+        {year: 2028, antennas: 4096, dataRate: 125.e3},
+    ];
+    const layout = {
+        xaxis: {
+            title: 'Year',
+            range: [1987, 2032],
+        },
+        yaxis: {
+            title: 'Number',
+            type: 'log',
+            titlefont: {color: '#2E86AB'},
+            tickfont: {color: '#2E86AB'},
+            range: [-0.36, 3.97],
+        },
+        yaxis2: {
+            title: 'MB/s',
+            type: 'log',
+            titlefont: {color: '#A23B72'},
+            tickfont: {color: '#A23B72'},
+            overlaying: 'y',
+            side: 'right',
+            range: [-2.43, 5.78],
+        },
+        showlegend: true,
+        legend: {
+            x: 0.1,
+            y: 1.1,
+            orientation: 'h',
+        },
+        margin: {
+            l: 50,
+            r: 50,
+            t: 50,
+            b: 50,
+        },
+    };
+
+    const trace1 = {
+        x: [],
+        y: [],
+        mode: 'lines+markers',
+        name: 'Antennas',
+        line: {color: '#2E86AB', width: 3},
+        marker: {size: 10},
+    };
+    const trace2 = {
+        x: [],
+        y: [],
+        mode: 'lines+markers',
+        name: 'Data Rate',
+        yaxis: 'y2',
+        line: {color: '#A23B72', width: 3},
+        marker: {size: 10, symbol: 'square'}
+    };
+
+    Plotly.newPlot('wireless-comm-timeline-chart', [trace1, trace2], layout, {responsive: true});
+
+    function updatePlot(index) {
+        const visible = data.slice(0, index+2);
+        const years = visible.map(d => d.year);
+        const antennas = visible.map(d => d.antennas);
+        const dataRates = visible.map(d => d.dataRate);
+        Plotly.update('wireless-comm-timeline-chart',
+            {x: [years, years], y: [antennas, dataRates]},
+            {},
+            [0, 1],
+        );
+    }
+
+    Reveal.on('slidechanged', function(event) {
+        updatePlot(-1);
+    });
+    Reveal.on('fragmentshown', function(event) {
+        const index = parseInt(event.fragment.getAttribute('data-fragment-index'));
+        updatePlot(index);
+    });
+    Reveal.on('fragmenthidden', function(event) {
+        const index = parseInt(event.fragment.getAttribute('data-fragment-index'));
+        updatePlot(index-1);
+    });
+
+});
+</script>
+```
+
+## Particle Physics Milestones
+::: {.notes}
+- Sizes comes from luminosity, i.e. the raw data the triggers have to sift through;
+  saved data is about 10-40x less.
+:::
+:::: {.columns}
+::: {.column width="70%"}
+<table>
+    <thead>
+        <tr>
+            <th style="white-space: nowrap;">LHC Run</th>
+            <th style="white-space: nowrap;">Year</th>
+            <th style="white-space: nowrap;">Total Size</th>
+            <th style="white-space: nowrap;">Data Rate</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr class="fragment" data-fragment-index="1">
+            <td style="text-align: center;">Run 1</td>
+            <td style="text-align: right;">2010</td>
+            <td style="text-align: right;">15 PB</td>
+            <td style="text-align: right;">1.8 GB/s</td>
+        </tr>
+        <tr class="fragment" data-fragment-index="2">
+            <td style="text-align: center;">Run 2</td>
+            <td style="text-align: right;">2015</td>
+            <td style="text-align: right;">80 PB</td>
+            <td style="text-align: right;">6.5 GB/s</td>
+        </tr>
+        <tr class="fragment" data-fragment-index="3">
+            <td style="text-align: center;">Run 3</td>
+            <td style="text-align: right;">2022</td>
+            <td style="text-align: right;">155 PB</td>
+            <td style="text-align: right;">10.5 GB/s</td>
+        </tr>
+        <tr class="fragment" data-fragment-index="4">
+            <td style="text-align: center;">Run 4</td>
+            <td style="text-align: right;">~2029</td>
+            <td style="text-align: right;">~350 PB</td>
+            <td style="text-align: right;">~20.0 GB/s</td>
+        </tr>
+        <tr class="fragment" data-fragment-index="5">
+            <td style="text-align: center;">Run 5</td>
+            <td style="text-align: right;">~2035</td>
+            <td style="text-align: right;">~600 PB</td>
+            <td style="text-align: right;">~25.0 GB/s</td>
+        </tr>
+    </tbody>
+</table>
+:::
+::: {.column width="30%"}
+<div id="particle-physics-timeline-chart" style="width:100%;height:100%;"></div>
+:::
+::::
+::: aside
+Sources:
+**<u>[[1]](https://cerncourier.com/a/the-lhcs-first-long-run-2/)</u>**
+**<u>[[2]](https://home.cern/news/news/accelerators/accelerator-report-lhc-run-3-achieves-record-breaking-integrated-luminosity)</u>**
+**<u>[[3]](https://lhc-commissioning.web.cern.ch/schedule/images/2024/rampup_2023_YETS15weeks_NoIon_MDs.png)</u>**
+**<u>[[4]](https://home.cern/news/news/accelerators/accelerator-report-2025-another-record-breaking-year-protons-lhc)</u>**
+:::
+
+```{=html}
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const data = [
+        {year: NaN, total: NaN, dataRate: NaN},
+        {year: 2010, total: 15, dataRate: 1.8},
+        {year: 2015, total: 80, dataRate: 6.5},
+        {year: 2022, total: 155, dataRate: 10.5},
+        {year: 2029, total: 350, dataRate: 20.},
+        {year: 2035, total: 600, dataRate: 25.},
+    ];
+    const layout = {
+        xaxis: {
+            title: 'Year',
+            range: [2007, 2038],
+        },
+        yaxis: {
+            title: 'PB',
+            type: 'log',
+            titlefont: {color: '#2E86AB'},
+            tickfont: {color: '#2E86AB'},
+            range: [1.02, 2.94],
+        },
+        yaxis2: {
+            title: 'GB/s',
+            type: 'log',
+            titlefont: {color: '#A23B72'},
+            tickfont: {color: '#A23B72'},
+            overlaying: 'y',
+            side: 'right',
+            range: [0.14, 1.51],
+        },
+        showlegend: true,
+        legend: {
+            x: 0.1,
+            y: 1.1,
+            orientation: 'h',
+        },
+        margin: {
+            l: 50,
+            r: 50,
+            t: 50,
+            b: 50,
+        },
+    };
+
+    const trace1 = {
+        x: [],
+        y: [],
+        mode: 'lines+markers',
+        name: 'Total Size',
+        line: {color: '#2E86AB', width: 3},
+        marker: {size: 10},
+    };
+    const trace2 = {
+        x: [],
+        y: [],
+        mode: 'lines+markers',
+        name: 'Data Rate',
+        yaxis: 'y2',
+        line: {color: '#A23B72', width: 3},
+        marker: {size: 10, symbol: 'square'}
+    };
+
+    Plotly.newPlot('particle-physics-timeline-chart', [trace1, trace2], layout, {responsive: true});
+
+    function updatePlot(index) {
+        const visible = data.slice(0, index+2);
+        const years = visible.map(d => d.year);
+        const totals = visible.map(d => d.total);
+        const dataRates = visible.map(d => d.dataRate);
+        Plotly.update('particle-physics-timeline-chart',
+            {x: [years, years], y: [totals, dataRates]},
+            {},
+            [0, 1],
+        );
+    }
+
+    Reveal.on('slidechanged', function(event) {
+        updatePlot(-1);
+    });
+    Reveal.on('fragmentshown', function(event) {
+        const index = parseInt(event.fragment.getAttribute('data-fragment-index'));
+        updatePlot(index);
+    });
+    Reveal.on('fragmenthidden', function(event) {
+        const index = parseInt(event.fragment.getAttribute('data-fragment-index'));
+        updatePlot(index-1);
+    });
+
+});
+</script>
+```
+
+# How Can We Handle This?
+
+## Dimensionality Reduction
+::: {.notes}
+- possibly mention Johnson-Lindenstrauss
+:::
+- High-dimensional data often lies approximately in low-dimensional subspaces
+    - Learn these subspaces from data
+    - Mathematical machinery to work with subspaces directly
+        - Grassmannians
+
+## Parallel Processing
+- Distributed computing
+    - With centralized coordination
+        - Issue: May not scale well
+    - Decentralized computing
+        - Absolutely necessary in some cases
+        - Issue: Algorithmic limitations
+
+

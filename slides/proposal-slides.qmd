@@ -1,0 +1,39 @@
+---
+title: "Manifold-Based Learning for Subspace and Eigen Problems"
+subtitle: "PhD Dissertation Proposal"
+author: "Brighton Ancelin"
+institute: "Georgia Institute of Technology"
+format:
+  revealjs:
+    theme: serif
+    fontsize: 30pt
+    width: 1200
+    margin: 0.1
+    slide-number: true
+    chalkboard: true
+    preview-links: auto
+    transition: fade
+    incremental: true
+    slide-level: 2
+---
+
+## Contents {visibility="uncounted"}
+- Motivation
+- Introduction to Grassmannians
+- Subspace Tracking with Dynamical Models
+- Rapid Grassmannian Averaging
+- Decentralized Antenna Array Processing
+- Conclusion
+
+{{< include _motivation.qmd >}}
+
+{{< include _introduction.qmd >}}
+
+{{< include _subspace-tracking.qmd >}}
+
+{{< include _rgrav.qmd >}}
+
+{{< include _beam-forming.qmd >}}
+
+{{< include _conclusion.qmd >}}
+

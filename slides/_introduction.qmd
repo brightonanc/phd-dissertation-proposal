@@ -1,0 +1,422 @@
+
+# Introduction to Grassmannians
+
+## What is a Manifold?
+::: {.notes}
+<div style="color: #ff0000;">
+focus only on Riemannian manifolds
+</div>
+
+<div style="color: #ff0000;">
+say to think of circles, spheres, earth's surface (we live like 2D but know its a sphere in 3D)
+</div>
+:::
+:::: {.columns}
+::: {.column width="60%"}
+<ul>
+<li class="fragment" data-fragment-index="1">
+    Euclidean geometry
+</li> <ul> <li class="fragment" data-fragment-index="2">
+        1D, 2D, 3D, 4D, ...
+</li> </ul> <li class="fragment" data-fragment-index="3">
+    Riemannian geometry
+</li> <ul>
+    <li class="fragment" data-fragment-index="4">
+        Locally Euclidean
+    </li> <li id="zoomOut" class="fragment" data-fragment-index="5">
+        Globally not
+    </li> <li class="fragment" data-fragment-index="6">
+        Intrinsic properties
+    </li> <ul>
+        <li class="fragment" data-fragment-index="7">
+            Dimension
+        </li> <li class="fragment" data-fragment-index="8">
+            Metric
+        </li> <li class="fragment" data-fragment-index="9">
+            Geodesics and geodesic distance
+        </li>
+    </ul>
+</ul>
+</ul>
+:::
+::: {.column width="40%"}
+::: {.fragment fragment-index=4}
+<canvas id="circleCanvas" width="400" height="400" style="background: white; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);"></canvas>
+:::
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const canvas = document.getElementById('circleCanvas');
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 8;
+
+    let animationFrame;
+    let startTime;
+    const duration = 1000;
+
+    function easeInOutCubic(t) {
+        //return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(2 * (1 - t), 3) / 2;
+        return t ** 0.005;
+    }
+
+    function draw(progress) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const minRadius = 150;
+        const maxRadius = 100000;
+        const radius = maxRadius - (maxRadius - minRadius) * progress;
+
+        // Draw reference line
+        ctx.strokeStyle = '#e0e0e0';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, centerY);
+        //ctx.lineTo(canvas.width, centerY);
+        ctx.stroke();
+
+        // Draw the circle
+        ctx.strokeStyle = '#667eea';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+
+        ctx.beginPath();
+        ctx.arc(centerX, centerY + radius, radius, 0, 2*Math.PI);
+        ctx.stroke();
+    }
+
+    function animate(currentTime) {
+        if (!startTime) startTime = currentTime;
+        const elapsed = currentTime - startTime;
+        const rawProgress = Math.min(elapsed / duration, 1);
+        const progress = easeInOutCubic(rawProgress);
+
+        draw(progress);
+
+        if (rawProgress < 1) {
+            animationFrame = requestAnimationFrame(animate);
+        }
+    }
+
+    function startAnimation() {
+        if (animationFrame) {
+            cancelAnimationFrame(animationFrame);
+        }
+        startTime = null;
+        draw(0); // Start with line view
+    }
+
+    // Initialize with line view
+    draw(0);
+
+    // Listen for Reveal.js fragment events
+    Reveal.on('fragmentshown', function(event) {
+        if (event.fragment.id == 'zoomOut') {
+            startAnimation();
+            animationFrame = requestAnimationFrame(animate);
+        }
+    });
+
+    Reveal.on('fragmenthidden', function(event) {
+        if (event.fragment.id == 'zoomOut') {
+            if (animationFrame) {
+                cancelAnimationFrame(animationFrame);
+            }
+            draw(0); // Reset to line view
+        }
+    });
+});
+</script>
+:::
+::::
+
+## What is a Manifold? {transition="fade"}
+::: {.notes}
+Nash embedding for any manifold, 2m+1
+
+<div style="color: #ff0000;">
+bent paper vs. flat paper example
+</div>
+
+extrinsic properties can be useful, e.g. by leveraging euclidean structure, e.g. averaging
+
+complications omitted: translation, distances
+:::
+
+- Embedded manifolds
+    - Adds *extrinsic* information/properties
+    - Many embeddings possible per manifold
+        - Choice depends on application
+    - Example: Embedded distance (extrinsic) differs from geodesic distance (intrinsic)
+- Manifolds often arise from constrained variables...
+
+## Spheres
+:::: {.columns}
+::: {.column width="60%"}
+- $\mathcal{S}^{N-1} := \left\{ \boldsymbol{x} \in \mathbb{R}^N : \left\| \boldsymbol{x} \right\| = 1 \right\}$
+- Unit vectors in $\mathbb{R}^N$
+- $(N-1)$-dimensional manifold
+:::
+::: {.column width="40%"}
+![](figures/sphere-alpha.png){fig-alt="A sphere"}
+:::
+::::
+
+## Stiefel Manifolds
+:::: {.columns}
+::: {.column width="60%"}
+- $\text{St}(N, K) := \left\{ \boldsymbol{U} \in \mathbb{R}^{N \times K} : \boldsymbol{U}^\mathsf{T} \boldsymbol{U} = \mathbf{I} \right\}$
+- Ordered lists of $K$ orthogonal choices from $\mathcal{S}^{N-1}$
+- $\left( N - \frac{K+1}2 \right) K$-dimensional manifold
+:::
+::: {.column width="40%"}
+![](figures/stiefel-alpha.png){fig-alt="A sphere with two orthogonal points, representing a Stiefel point"}
+:::
+::::
+
+## Quotient Manifolds
+:::: {.columns}
+::: {.column width="60%"}
+- "Divide" a manifold by an equivalence property
+- Example: Circle from 2D plane
+    - Equivalence property: $\boldsymbol{u}_1 \sim \boldsymbol{u}_2 \iff \exists c > 0 :\, \boldsymbol{u}_1 = c \boldsymbol{u}_2$
+:::
+::: {.column width="40%"}
+
+::: {.fragment}
+```{=html}
+<div style="text-align: center;">
+  <canvas id="quotientCanvas" width="400" height="400" style="border: 1px solid #ccc;"></canvas>
+</div>
+
+<script>
+    const canvas = document.getElementById('quotientCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+    const gridSize = 50;
+    const maxRadius = 2*Math.sqrt((centerX**2) + (centerY**2)); // Longer rays, closer to edge
+    const unitRadius = gridSize * 2; // r=1 in our coordinate system
+    
+    const numPoints = 13;
+    const frameRate = 60;
+    const rayDuration = 0.8; // seconds for ray to appear (slower)
+    const collapseDuration = 0.8; // seconds for ray to collapse (slower)
+    const pauseDuration = 0.4; // seconds to pause after point is plotted
+    const totalPointDuration = rayDuration + collapseDuration + pauseDuration;
+    
+    let currentFrame = 0;
+    let points = [];
+    
+    function drawGrid() {
+        ctx.strokeStyle = '#ddd';
+        ctx.lineWidth = 1;
+        
+        // Vertical lines
+        for (let x = centerX % gridSize; x < canvas.width; x += gridSize) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, canvas.height);
+            ctx.stroke();
+        }
+        
+        // Horizontal lines
+        for (let y = centerY % gridSize; y < canvas.height; y += gridSize) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(canvas.width, y);
+            ctx.stroke();
+        }
+    }
+    
+    function drawAxes() {
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 3;
+        
+        // X-axis
+        ctx.beginPath();
+        ctx.moveTo(0, centerY);
+        ctx.lineTo(canvas.width, centerY);
+        ctx.stroke();
+        
+        // Y-axis
+        ctx.beginPath();
+        ctx.moveTo(centerX, 0);
+        ctx.lineTo(centerX, canvas.height);
+        ctx.stroke();
+    }
+    
+    function drawRay(angle, length) {
+        ctx.strokeStyle = '#ff0000';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        const endX = centerX + length * Math.cos(angle);
+        const endY = centerY - length * Math.sin(angle); // Negative because canvas Y increases downward
+        ctx.lineTo(endX, endY);
+        ctx.stroke();
+    }
+    
+    function drawPoint(angle) {
+        const x = centerX + unitRadius * Math.cos(angle);
+        const y = centerY - unitRadius * Math.sin(angle);
+        
+        ctx.fillStyle = '#ff0000';
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.fill();
+        
+        return { x, y, angle };
+    }
+    
+    function drawArc() {
+        if (points.length < 2) return;
+        
+        ctx.strokeStyle = '#ff0000';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        
+        // Draw arc through all points
+        for (let i = 0; i < points.length; i++) {
+            if (i === 0) {
+                ctx.moveTo(points[i].x, points[i].y);
+            } else {
+                // Draw arc segment
+                const prevAngle = points[i-1].angle;
+                const currAngle = points[i].angle;
+                const startAngle = -prevAngle; // Negative because canvas Y is inverted
+                const endAngle = -currAngle;
+                
+                ctx.arc(centerX, centerY, unitRadius, startAngle, endAngle, true);
+            }
+        }
+        ctx.stroke();
+    }
+    
+    function animate() {
+        const time = currentFrame / frameRate;
+        const currentPointIndex = Math.floor(time / totalPointDuration);
+        const timeInPoint = time % totalPointDuration;
+        
+        // Clear canvas
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        // Draw grid and axes
+        drawGrid();
+        drawAxes();
+        
+        // Animate current ray/point
+        if (currentPointIndex < numPoints) {
+            const angle = (currentPointIndex / numPoints) * 2 * Math.PI;
+            
+            if (timeInPoint < rayDuration) {
+                // Phase 1: Draw growing ray
+                const progress = timeInPoint / rayDuration;
+                const length = maxRadius * progress;
+                drawRay(angle, length);
+            } else if (timeInPoint < rayDuration + collapseDuration) {
+                // Phase 2: Draw collapsing ray - shrink from both ends
+                const collapseProgress = (timeInPoint - rayDuration) / collapseDuration;
+                
+                // Calculate start and end points that move toward unitRadius
+                const innerRadius = unitRadius * collapseProgress;
+                const outerRadius = maxRadius * (1 - collapseProgress) + unitRadius * collapseProgress;
+                
+                ctx.strokeStyle = '#ff0000';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                const startX = centerX + innerRadius * Math.cos(angle);
+                const startY = centerY - innerRadius * Math.sin(angle);
+                const endX = centerX + outerRadius * Math.cos(angle);
+                const endY = centerY - outerRadius * Math.sin(angle);
+                ctx.moveTo(startX, startY);
+                ctx.lineTo(endX, endY);
+                ctx.stroke();
+            } else {
+                // Phase 3: Pause - collapse is complete, ensure point is added
+                if (points.length === currentPointIndex) {
+                    const x = centerX + unitRadius * Math.cos(angle);
+                    const y = centerY - unitRadius * Math.sin(angle);
+                    points.push({ x, y, angle });
+                }
+            }
+        }
+        
+        // Draw existing arcs and points (after animation to ensure they're on top)
+        drawArc();
+        if ((points.length > 0) && (points.length < numPoints)) {
+            ctx.fillStyle = '#ff0000';
+            ctx.beginPath();
+            ctx.arc(points[points.length-1].x, points[points.length-1].y, 4, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        
+        if (points.length == numPoints) {
+            // Animation complete, show full circle
+            ctx.strokeStyle = '#ff0000';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, unitRadius, 0, Math.PI * 2);
+            ctx.stroke();
+            
+            //// Draw all points
+            //for (let i = 0; i < numPoints; i++) {
+            //    const angle = (i / numPoints) * 2 * Math.PI;
+            //    drawPoint(angle);
+            //}
+        }
+        
+        currentFrame++;
+        
+        // Loop animation
+        const totalFrames = (numPoints + 1) * totalPointDuration * frameRate;
+        if (currentFrame >= totalFrames) {
+            currentFrame = 0;
+            points = [];
+        }
+        
+        requestAnimationFrame(animate);
+    }
+    
+    animate();
+</script>
+```
+:::
+
+:::
+::::
+
+## Grassmannians
+:::: {.columns}
+::: {.column width="60%"}
+- $\text{Gr}(N, K) := \text{St}(N, K) / \sim$
+    - Equivalence property: $\boldsymbol{U}_1 \sim \boldsymbol{U}_2 \iff \exists \boldsymbol{Q} :\, \boldsymbol{U}_1 = \boldsymbol{U}_2 \boldsymbol{Q}$
+- $K$-dimensional subspaces of $N$-dimensional ambient space
+- $(N - K) K$-dimensional manifold
+- $\mathcal{U} \in \text{Gr}(N, K)$ is the subspace, $\boldsymbol{U} \in \text{St}(N, K)$ is a representative matrix
+    - Notation often abused
+:::
+::: {.column width="40%"}
+![](figures/grassmannian-alpha.png){fig-alt="A sphere with a plane through it, representing a Stiefel point"}
+:::
+::::
+
+## Manifold Complications
+::: {.nonincremental}
+- Geodesics
+- Vector addition/subtraction
+- Distances
+- Averaging
+- Translation
+- Differentiation
+:::
+
+
+
+<!--
+maybe:
+... mention how grassmannians can be embedded as (N-K)xK matrices for compactness, but NxN projectors for geometry.
+-->

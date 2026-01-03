@@ -1,0 +1,8 @@
+
+## Conclusion
+- Grassmannians can be leveraged to better handle high-dimensional data
+- **Subspace Tracking with Dynamical Models**: A physics-inspired algorithm for subpsace tracking
+- **Rapid Grassmannian Averaging**: A computationally-efficient algorithm for decentralized Grassmannian averaging
+- **Decentralized Antenna Array Processing**: Scalable algorithms for covariance estimation and beam-forming on large antenna arrays
+- Thank You! ***Questions?***
+

@@ -1,0 +1,126 @@
+
+# Subspace Tracking with Dynamical Models
+
+## What is Streaming Data?
+:::: {.columns}
+::: {.column width="60%"}
+- Setting where data is continually sampled ad infinitum
+    - Assume vectors
+- Algorithms learn from ever-growing data matrix in an online fashion
+    - Rows are distinct features
+    - Columns are distinct samples
+:::
+::: {.column width="40%"}
+![](figures/streaming_data_pad0.gif){fig-alt="An animated visual of streaming vector data"}
+:::
+::::
+
+## Data Model
+- $N$-dimensional streaming samples $\boldsymbol{x}_t$
+- $\boldsymbol{x}_t$ is drawn from time-evolving $K$-dimensional subspace $\mathcal{Y}_t$
+    - [(plus noise)]{style="font-size: 0.6em"}
+- $N > K$, and often $N \gg K$
+- Samples are uniformly spaced in time
+- Often $\mathcal{Y}_t$ evolves "smoothly" due to the underlying data physics
+<!--
+::: {.column width="40%"}
+TODO: gif of vectors generated on rotating subspace
+:::
+::::
+-->
+
+# Problem: Estimate the underlying subspace $\mathcal{Y}_t$ from noisy streaming samples $\boldsymbol{x}_t$
+
+## First Impressions
+::: {.notes}
+- Incremental PCA would have trouble leveraging cross-batch information efficiently
+:::
+
+- Batching/windowing is necessary
+    - A single vector is insufficient to estimate a $K$-dimensional subspace
+- Should leverage cross-batch information
+    - $\mathcal{Y}_t$ evolves smoothly
+- Should leverage manifold structure
+    - Inertial physics on the Grassmannian
+
+## Prior Methods
+::: {.notes}
+- Fitting a geodesic might sound like a good idea, but trajectories are seldom perfectly inertial; this causes increased error akin to fitting a linear regression to a higher order polynomial
+:::
+- PCA/SVD on each batch
+    - Does not leverage cross-batch information
+- PCA/SVD on cumulative batches
+    - Hard to adapt well to time-evolving subspace
+- Fit a geodesic to the batches
+    - Trajectories are rarely perfectly geodesic; error compounds
+
+## Our Approach: "Velocity RLS"
+- Priorities
+    - Accuracy of tracking
+    - Sufficient representative power
+    - Computational efficiency
+- Inpsirations
+    - Regularized least-squares (RLS)
+    - Inertial physics
+    - Grassmannian mechanics
+
+## The Eckart-Young-Mirsky Problem
+$$ \min_{\boldsymbol{Y} \in \text{Gr}(N, K)} \left\| \boldsymbol{X} - \boldsymbol{Y} \boldsymbol{Y}^\mathsf{T} \boldsymbol{X} \right\| $$
+
+- Solution $\boldsymbol{Y}$ is the best subspace for data batch $\boldsymbol{X}$
+- Used in PCA
+- However, we have many batches to process...
+
+## Adding Regularization
+$$ \min_{\forall t \,:\, \boldsymbol{Y}_t \in \text{Gr}(N, K)} \sum_{t=1}^T \left\| \boldsymbol{X}_t - \boldsymbol{Y}_t \boldsymbol{Y}_t^\mathsf{T} \boldsymbol{X}_t \right\|_{\mathrm{F}}^2 + \lambda F\left( \left\{ \boldsymbol{Y}_t \right\}_{t=1}^T \right) $$
+
+- Batch streaming vectors $\boldsymbol{x}_t$ into streaming matrices $\boldsymbol{X}_t$
+- Optimize jointly over all batches
+- Regularizer $F$ leverages cross-batch information
+
+## Choice of Regularizer $F$
+::: {.notes}
+- Compromise between penalizing velocity (poor performance on common geodesic trajectories) and penalizing jerk+ (much more compute)
+- Changing (diff-of-projs / diff-of-parallel-transpo-of-logs) did not appreciably change the results on our numerical experiments
+- Note that we're sweeping a lot of the manifold complexities under the rug for simplicity here
+:::
+
+- Penalize acceleration on the Grassmannian
+    - Modeled on inertial physics
+- Velocity proxy: *Difference-of-Projectors*
+    - $\boldsymbol{Y}_{t+1} \boldsymbol{Y}_{t+1}^\mathsf{T} - \boldsymbol{Y}_t \boldsymbol{Y}_t^\mathsf{T}$
+    - More computationally efficient than geodesic velocity
+        - Yet still agrees up to first order!
+- Acceleration proxy $\implies \boldsymbol{Y}_{t+2} \boldsymbol{Y}_{t+2}^\mathsf{T} - 2 \boldsymbol{Y}_{t+1} \boldsymbol{Y}_{t+1}^\mathsf{T} + \boldsymbol{Y}_t \boldsymbol{Y}_t^\mathsf{T}$
+
+## Choice of Regularizer $F$ {transition="fade"}
+$$ F\left( \left\{ \boldsymbol{Y}_t \right\}_{t=1}^T \right) = \sum_{t=1}^{T-2} \left\| \boldsymbol{Y}_{t+2} \boldsymbol{Y}_{t+2}^\mathsf{T} - 2 \boldsymbol{Y}_{t+1} \boldsymbol{Y}_{t+1}^\mathsf{T} + \boldsymbol{Y}_t \boldsymbol{Y}_t^\mathsf{T} \right\|_{\mathrm{F}}^2 $$
+
+- Penalizes acceleration across the entire trajectory
+- Minimal coupling between summands
+    - More amenable to parallel processing
+
+## Numerical Results
+::: {.notes}
+- Analogy for why error is larger on the ends: think long hair on a table, gravity pulls on all mass equally but the middle can't be too high because it's being pulled down on both sides. The ends are free to stick up a bit though because they have one free side.
+:::
+
+<div style="text-align: center;">
+![Velocity RLS outperforms batched SVD and single geodesic fit on an antenna array processing data](figures/man_rls_narrowband11.png){.r-stretch fig-align="center" fig-alt="Comparison of errors between 'Velocity RLS,' 'Batch 2d-SVD', and 'Single Geodesic Fit.'"}
+</div>
+
+## Omissions
+::: {.nonincremental}
+- First-order manifold quantities
+- Parallel transport
+- Simplified gradient computation
+- Manifold-constrained gradient descent
+- Parallel programming of the optimization
+- Position RLS
+- Missing data case
+- Online updating (á la Kalman filtering)
+:::
+
+## Wrap-Up
+- [Paper Link: "Subspace Tracking with Dynamical Models on the Grassmannian"](https://arxiv.org/abs/2402.10352)
+- Physics-inspired subspace tracking algorithm

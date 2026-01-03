@@ -1,0 +1,467 @@
+
+# Decentralized Antenna Array Processing
+
+## What is Antenna Array Processing?
+::: {.notes}
+- consider only receiver for simplicity
+- possibly mention that hardware limitations may force decentralized computing across the array
+:::
+
+:::: {.columns}
+::: {.column width="60%"}
+### Basics
+<ul>
+<li class="fragment" data-fragment-index="1">
+    Many antennas connected to form a *subarray*
+</li> <li class="fragment" data-fragment-index="2">
+    Subarrays are connected to form an *array*
+</li> <li class="fragment" data-fragment-index="3">
+    Incident signals hit the array as a plane wave
+</li> <li class="fragment" data-fragment-index="4">
+    Antenna readings at an instant is an *array snapshot*
+</li>
+</ul>
+:::
+::: {.column width="40%"}
+
+::: {.r-stack}
+
+![](figures/antenna_array_0_subarray.png){.fragment fragment-index=1 fig-alt="An antenna subarray"}
+
+![](figures/antenna_array_0_array.png){.fragment fragment-index=2 fig-alt="An antenna array made up of subarrays"}
+
+![](figures/antenna_array_0_wave.gif){.fragment fragment-index=3 fig-alt="A wave hitting an antenna array"}
+
+![](figures/antenna_array_0_snapshot.png){.fragment fragment-index=4 fig-alt="An array snapshot"}
+
+:::
+
+:::
+::::
+
+
+## What is Antenna Array Processing? {transition="fade"}
+::: {.notes}
+- remember, number of basis functions needed depends only on $T$ and $\Omega$. $N$ can grow huge.
+- no noise yet
+- small basis means dimensionality reduction potential!
+- basis depends on angle only, hence the $\boldsymbol{\theta}$
+:::
+:::: {.columns}
+::: {.column width="60%"}
+### Single Source
+<ul>
+<li class="fragment" data-fragment-index="1">
+    Array snapshot captures delayed samples of the signal waveform
+</li> <ul> <li class="fragment" data-fragment-index="2">
+        Snapshot is *time-limited*
+</li> </ul> <li class="fragment" data-fragment-index="3">
+    Signal is *band-limited* (bounded frequency content)
+</li> <li class="fragment" data-fragment-index="4">
+    $\implies$ Well approximated by a few Slepian basis functions
+</li> <ul> <li class="fragment" data-fragment-index="5">
+        $\boldsymbol{x}_t = \boldsymbol{A}_{\boldsymbol{\theta}} \boldsymbol{\alpha}_t$
+</li> </ul>
+</ul>
+:::
+::: {.column width="40%"}
+
+::: {.r-stack}
+
+::: {.fragment fragment-index=1}
+![](figures/antenna_array_0_snapshot_sampled.png){.fragment fragment-index=4 .fade-out fig-alt="An array snapshot being sampled"}
+:::
+
+![](figures/slepian_reconstruction.gif){.fragment fragment-index=4 fig-alt="A signal being reconstructed by Slepian basis functions"}
+
+:::
+
+:::
+::::
+
+## What is Antenna Array Processing? {transition="fade"}
+::: {.notes}
+- still no noise
+- $K$ is the actual dimensionality the snapshots can be reduced to
+:::
+:::: {.columns}
+::: {.column width="60%"}
+### Multiple Sources
+- Each source has its basis $\boldsymbol{A}_{\boldsymbol{\theta}_s} \in \mathbb{C}^{N \times K_s}$
+- All contributions add up
+    - $\boldsymbol{x}_t = \sum_{s=1}^S \boldsymbol{A}_{\boldsymbol{\theta}_s} \boldsymbol{\alpha}_t^{(s)}$
+    - $K := \left( \sum_{s=1}^S K_s \right)$-dimensional effective snapshot subspace
+:::
+::: {.column width="40%"}
+![](figures/antenna_array_0_wave_multi.gif){fig-alt="Many waves hitting an antenna array"}
+:::
+::::
+
+## Data Model
+::: {.notes}
+- remind that rows are features, columns are samples
+- "random" just means that the data being sent is unpredictable, i.e. genuine data
+:::
+:::: {.columns}
+::: {.column width="60%"}
+- $M$ agents (subarrays) on a decentralized network
+- Streaming data of $N$-dimensional array snapshots
+    - Feature-distributed
+- Signals are "random"
+- $K$-dimensional snapshot subspace evolves over time
+    - e.g. sources move
+:::
+::: {.column width="40%"}
+![](figures/streaming_data_pad75.gif){.nostretch fig-align="center" width="80%" fig-alt="An animated visual of decentralized streaming vector data"}
+:::
+::::
+
+# Problem: Estimate (and track) the effective snapshot subspace from decentralized streaming data
+
+## First Impressions
+::: {.notes}
+<div style="color: #ff0000;">
+Y^H X helps to abstract away the decentralization
+</div>
+:::
+- $\langle \boldsymbol{x}, \boldsymbol{y} \rangle$ can be estimated with AC for feature-distributed $\boldsymbol{x}, \boldsymbol{y} \in \mathbb{C}^N$
+    - $\langle \boldsymbol{x}, \boldsymbol{y} \rangle = M \cdot \text{AC}\left( \langle \boldsymbol{x}^{(m)}, \boldsymbol{y}^{(m)} \rangle \right) = \sum_{m=1}^M \langle \boldsymbol{x}^{(m)}, \boldsymbol{y}^{(m)} \rangle$
+    - Generalization: $\boldsymbol{Y}^\mathsf{H} \boldsymbol{X}$
+- $\boldsymbol{X} \boldsymbol{A}$ is a local operation for feature-distributed $\boldsymbol{X}$ and $\boldsymbol{A}$ available to all agents
+- Process streaming samples in blocks $\boldsymbol{X}_t \in \mathbb{C}^{N \times B}$
+
+## Oja's Algorithm
+::: {.notes}
+- For brevity, we'll only discuss Oja's algorithm as the existing work
+  - omitting RDOT
+  - (before) (omitting incremental PCA, PAST, GROUSE, etc.)
+- Oja's is from neuroscience, 1982
+- Extended by many spin-offs, e.g. AdaOja (good step sizes prescription) and Gen-Oja (fast-mixing Markov chain augmentation to base)
+:::
+
+$$ \boldsymbol{U}_t \gets \text{QR}\left( \left( \mathbf{I} + \eta_t \boldsymbol{X}_t \boldsymbol{X}_t^\mathsf{H} \right) \boldsymbol{U}_{t-1} \right) $$
+
+- Famous method for subspace estimation
+- Matrix multiplies can decentralized with AC
+    - But also requires decentralized QR factorization
+- Unable to have asymptotic convergence *and* track an evolving subspace
+
+## Our Subspace Estimation Algorithm
+::: {.notes}
+- $f$ can be computed either by SVD or iterated matrix polynomial
+:::
+$$ \boldsymbol{\Upsilon}_t \gets \frac1{1+\zeta_t} \left( \boldsymbol{\Upsilon}_{t-1} + \frac{\zeta_t}{\sqrt{B}} \boldsymbol{X}_t f\left( \boldsymbol{X}_t^\mathsf{H} \boldsymbol{\Upsilon}_{t-1} \right) \right) $$
+$$ f(\boldsymbol{A}) := \underset{\boldsymbol{Q} \in \text{St}(B, K)}{\text{argmin}} \left\| \boldsymbol{A} - \boldsymbol{Q} \right\|_{\mathrm{F}} $$
+
+- Only decentralized computation is a matrix multiply
+- $f$ is computed locally
+- Can have asymptotic convergence *and* track an evolving subspace
+
+::: aside
+Note: $\boldsymbol{\Upsilon}_t$ is not Stiefel
+:::
+
+## Our Subspace Estimation Algorithm {transition="fade"}
+:::: {.columns}
+::: {.column width="60%"}
+### Intuition
+- $K = B = 1$, $\zeta_t = \frac1t$, $\boldsymbol{x} \in \mathbb{R}^N$
+- $\implies \boldsymbol{\upsilon}_t = \frac1{t+1} \sum_{s=0}^t \boldsymbol{x}_s \text{sgn}\left( \boldsymbol{x}_s^\mathsf{T} \boldsymbol{\upsilon}_{s-1} \right)$
+- Eventually samples from covariance-aligned half-space
+    - $\boldsymbol{\upsilon}_t \to \sqrt{\frac2\pi \lambda_1} \boldsymbol{\mathrm{v}}_1$
+:::
+::: {.column width="40%"}
+
+::: {.fragment}
+```{=html}
+<div style="text-align: center;">
+  <canvas id="vectorCanvas" width="400" height="400" style="border: 1px solid #ccc;"></canvas>
+  <br>
+  <button id="buttonVecAlign" style="margin-top: 10px; padding: 10px 20px; font-size: 26px;">Pause</button>
+  <button id="buttonNextSample" style="margin-top: 10px; padding: 10px 20px; font-size: 26px;">Next Sample</button>
+</div>
+
+<script>
+function getRandomNormal() {
+    const u1 = Math.random();
+    const u2 = Math.random();
+    return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+}
+const canvas_ = document.getElementById('vectorCanvas');
+const ctx_ = canvas_.getContext('2d');
+const buttonVecAlign = document.getElementById('buttonVecAlign');
+const buttonNextSample = document.getElementById('buttonNextSample');
+
+const centerX_ = canvas_.width / 2;
+const centerY_ = canvas_.height / 2;
+const vectorLength = 50;
+
+let xX = null;
+let xY = null;
+let q = null;
+let uX = getRandomNormal();
+let uY = getRandomNormal();
+let t = 1;
+let lastAnimTime = new Date().getTime();
+
+const lambX = 1.;
+const lambY = 3.;
+const animDelay = 1000;
+
+let isPaused = false;
+let animationId;
+
+function drawVector_() {
+    // Clear canvas
+    ctx_.clearRect(0, 0, canvas_.width, canvas_.height);
+
+    // Draw coordinate axes
+    ctx_.strokeStyle = '#ddd';
+    ctx_.lineWidth = 1;
+    ctx_.beginPath();
+    ctx_.moveTo(0, centerY_);
+    ctx_.lineTo(canvas_.width, centerY_);
+    ctx_.moveTo(centerX_, 0);
+    ctx_.lineTo(centerX_, canvas_.height);
+    ctx_.stroke();
+
+    // Draw ellipse
+    const ellipseWidth = vectorLength * 0.7979 * lambX;
+    const ellipseHeight = vectorLength * 0.7979 * lambY;
+    ctx_.strokeStyle = '#bf0000';
+    ctx_.lineWidth = 2;
+    ctx_.beginPath();
+    ctx_.ellipse(centerX_, centerY_, ellipseWidth, ellipseHeight, 0, 0, 2 * Math.PI);
+    ctx_.stroke();
+
+    // MAIN VECTOR
+    let endX = centerX_ + (vectorLength * uX);
+    let endY = centerY_ - (vectorLength * uY);
+    let angle = Math.atan2(uY, uX);
+
+    ctx_.strokeStyle = '#007f00';
+    ctx_.lineWidth = 8;
+    ctx_.beginPath();
+    ctx_.moveTo(centerX_, centerY_);
+    ctx_.lineTo(endX, endY);
+    ctx_.stroke();
+
+    // Draw arrowhead
+    const arrowLength = 30;
+    const arrowAngle = Math.PI / 6;
+    ctx_.lineWidth = 5;
+    ctx_.beginPath();
+    ctx_.moveTo(endX, endY);
+    ctx_.lineTo(
+        endX - arrowLength * Math.cos(angle - arrowAngle),
+        endY + arrowLength * Math.sin(angle - arrowAngle)
+    );
+    ctx_.moveTo(endX, endY);
+    ctx_.lineTo(
+        endX - arrowLength * Math.cos(angle + arrowAngle),
+        endY + arrowLength * Math.sin(angle + arrowAngle)
+    );
+    ctx_.stroke();
+
+    // Draw orth dashed line
+    const uNorm = Math.sqrt((uX**2) + (uY**2))
+    const orthX = vectorLength * 3 * (uY / uNorm)
+    const orthY = vectorLength * 3 * (uX / uNorm)
+    ctx_.strokeStyle = '#7f7f7f';
+    ctx_.lineWidth = 2;
+    ctx_.setLineDash([8, 5]); // Dashed line pattern
+    ctx_.beginPath();
+    ctx_.moveTo(centerX_ - orthX, centerY_ - orthY);
+    ctx_.lineTo(centerX_ + orthX, centerY_ + orthY);
+    ctx_.stroke();
+    ctx_.setLineDash([]); // Reset to solid line
+
+    // SAMPLE VECTOR
+    if (q != null) {
+        endX = centerX_ + (vectorLength * xX * q);
+        endY = centerY_ - (vectorLength * xY * q);
+        angle = Math.atan2(xY * q, xX * q);
+
+        ctx_.strokeStyle = '#5f5f5f';
+        ctx_.lineWidth = 4;
+        ctx_.beginPath();
+        ctx_.moveTo(centerX_, centerY_);
+        ctx_.lineTo(endX, endY);
+        ctx_.stroke();
+
+        // Draw arrowhead
+        const arrowLength = 10;
+        const arrowAngle = Math.PI / 6;
+        ctx_.lineWidth = 2;
+        ctx_.beginPath();
+        ctx_.moveTo(endX, endY);
+        ctx_.lineTo(
+            endX - arrowLength * Math.cos(angle - arrowAngle),
+            endY + arrowLength * Math.sin(angle - arrowAngle)
+        );
+        ctx_.moveTo(endX, endY);
+        ctx_.lineTo(
+            endX - arrowLength * Math.cos(angle + arrowAngle),
+            endY + arrowLength * Math.sin(angle + arrowAngle)
+        );
+        ctx_.stroke();
+
+        if (q == -1) {
+            endX = centerX_ + (vectorLength * xX);
+            endY = centerY_ - (vectorLength * xY);
+            angle = Math.atan2(xY, xX);
+
+            ctx_.strokeStyle = '#bfbfbf';
+            ctx_.lineWidth = 4;
+            ctx_.beginPath();
+            ctx_.moveTo(centerX_, centerY_);
+            ctx_.lineTo(endX, endY);
+            ctx_.stroke();
+
+            // Draw arrowhead
+            const arrowLength = 10;
+            const arrowAngle = Math.PI / 6;
+            ctx_.lineWidth = 2;
+            ctx_.beginPath();
+            ctx_.moveTo(endX, endY);
+            ctx_.lineTo(
+                endX - arrowLength * Math.cos(angle - arrowAngle),
+                endY + arrowLength * Math.sin(angle - arrowAngle)
+            );
+            ctx_.moveTo(endX, endY);
+            ctx_.lineTo(
+                endX - arrowLength * Math.cos(angle + arrowAngle),
+                endY + arrowLength * Math.sin(angle + arrowAngle)
+            );
+            ctx_.stroke();
+        }
+    }
+
+    // Draw center point
+    ctx_.fillStyle = '#000000';
+    ctx_.beginPath();
+    ctx_.arc(centerX_, centerY_, 4, 0, 2 * Math.PI);
+    ctx_.fill();
+
+    // Display angle and components
+    ctx_.fillStyle = '#000';
+    ctx_.font = '14px monospace';
+    //ctx_.fillText(`θ = ${(angle * 180 / Math.PI).toFixed(1)}°`, 10, 20);
+    //ctx_.fillText(`x = ${Math.cos(angle).toFixed(3)}`, 10, 40);
+    //ctx_.fillText(`y = ${Math.sin(angle).toFixed(3)}`, 10, 60);
+}
+
+function animate_() {
+    if (!isPaused) {
+        const curTime = new Date().getTime();
+        if ((curTime - lastAnimTime) > animDelay) {
+            xX = lambX * getRandomNormal();
+            xY = lambY * getRandomNormal();
+            q = Math.sign((xX * uX) + (xY * uY))
+            uX = ((t * uX) + (xX * q)) / (t+1);
+            uY = ((t * uY) + (xY * q)) / (t+1);
+            t += 1;
+            lastAnimTime = curTime;
+        }
+    }
+    drawVector_();
+    animationId = requestAnimationFrame(animate_);
+}
+
+buttonVecAlign.addEventListener('click', function() {
+    if(isPaused) {
+        xX = null;
+        xY = null;
+        q = null;
+        uX = getRandomNormal();
+        uY = getRandomNormal();
+        t = 1;
+        lastAnimTime = new Date().getTime();
+    }
+    isPaused = !isPaused;
+    buttonVecAlign.textContent = isPaused ? 'Start' : 'Pause';
+});
+
+buttonNextSample.addEventListener('click', function() {
+    if(!isPaused) {
+        lastAnimTime -= animDelay;
+    }
+});
+
+// Start animation
+animate_();
+</script>
+```
+:::
+
+:::
+::::
+
+## Beam-Forming
+- Important antenna array processing task
+    - Tune in to one direction
+- Requires subspace (eigenvector) information *and* eigenvalue information
+    - Append an extra algorithm step for eigenvalue information
+        - Entirely local
+
+## Our Covariance Estimation Algorithm
+$$
+\begin{aligned}
+&\text{for } t=1,2,\dots \text{ do}
+\\ &\quad \text{for } m=1,2,\dots,M \text{ do}
+\\ &\qquad \tilde{\boldsymbol{C}}_t^{(m)} = \left( \boldsymbol{\Upsilon}_{t-1}^{(m)} \right)^\mathsf{H} \boldsymbol{X}_t^{(m)}
+\\ &\qquad \boldsymbol{C}_t^{(m)} = \text{AC}\left( \left\{ \tilde{\boldsymbol{C}}_t^{(m)} \right\}_{m=1}^M \right)
+\\ &\qquad \boldsymbol{\Upsilon}_t^{(m)} = \frac{1}{1 + \zeta_t} \left( \boldsymbol{\Upsilon}_{t-1}^{(m)} + \frac{\zeta_t}{\sqrt{B}} \boldsymbol{X}_t^{(m)} f\left( \left( \boldsymbol{C}_t^{(m)} \right)^\mathsf{H} \right) \right)
+\\ &\qquad \boldsymbol{S}_t^{(m)} = \frac{1}{1 + \zeta_t} \left( \boldsymbol{S}_{t-1}^{(m)} + \frac{\zeta_t}{B} \boldsymbol{C}_t^{(m)} \left( \boldsymbol{C}_t^{(m)} \right)^\mathsf{H} \right)
+\end{aligned}
+$$
+
+## Our Covariance Estimation Algorithm {transition="fade"}
+::: {.nonincremental}
+- $\boldsymbol{\Upsilon}_t^{(m)} \in \mathbb{C}^{N/M \times K}$
+- $\boldsymbol{C}_t^{(m)} \in \mathbb{C}^{K \times B}$
+- $\boldsymbol{S}_t^{(m)} \in \mathbb{C}^{K \times K}$
+:::
+
+## Numerical Results
+::: {.notes}
+- experiment is 256-antenna, 4x4 of 4x4, 10% stddev white noise, $B=128$, 16 rounds AC $\epsilon \approx 10^{-3}$
+- subspace error
+    - subspace error goes up at the end due to AC error
+    - compared against sample covariance to demonstrate sample-efficiency
+- beampattern
+    - Quality is white in the green circle and dark nulls in the reds
+:::
+
+<div style="text-align: center;">
+![](figures/antenna_subspace_convergence.png){.r-stretch width="40%" fig-align="center"}
+![](figures/antenna_beampattern.png){.r-stretch width="40%" fig-align="center"}
+
+Performance of our covariance estimation algorithm
+</div>
+
+## Omissions
+::: {.nonincremental}
+- Broad-band vs. narrow-band
+- Choice of step size
+    - Iteration decay for tracking
+- Computation of $f$
+- MVDR beam-forming
+- Beam-weight algorithm
+- Noise-floor estimation
+- Rank estimation
+:::
+
+## Wrap-Up
+::: {.notes}
+- possibly mention that we leverage grassmannian structure with $f$
+- In particular, guarantee convergence when subspace is static
+- prove that our algo tracks subspaces well, and better than e.g. Oja's
+:::
+
+- Communication- and memory-efficient low-rank covariance estimation algorithm
+- Low memory overhead + Decentralized = Scalable
+- Continued/Future Work
+    - Theoretical Convergence Guarantee(s)
+    - Theoretical Tracking Theorem(s)
+

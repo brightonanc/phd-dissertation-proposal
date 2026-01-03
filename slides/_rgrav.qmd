@@ -1,0 +1,402 @@
+
+# Rapid Grassmannian Averaging
+
+## What is Averaging?
+::: {.notes}
+- "you've almost certainly used averages in your work/life"
+:::
+
+- Computing a central point from a collection of points
+- Examples in 1D
+    - Median
+    - Arithmetic Mean
+    - Geometric Mean
+- Many uses
+    - A summary statistic
+    - Center of mass
+    - Consensus agreement over a network...
+
+## Multi-Dimensional Euclidean Averages
+::: {.notes}
+- mode is also an average, minimizing sum of "L0" distances
+- also exotic and hybrid averages, like element-wise medians, using Lp norms, etc.
+:::
+
+:::: {.columns}
+::: {.column width="60%"}
+- Geometric Median
+    - Minimizes sum of absolute distances
+- Arithmetic Mean
+    - Minimizes sum of squared distances
+    - $\bar{\boldsymbol{x}} = \frac1M \sum_{m=1}^M \boldsymbol{x}_m$
+    - Arguably most common/important
+- Scale-invariant, translation-equivariant, isotropic, order-invariant
+:::
+::: {.column width="40%"}
+<div id="median_mean_vis" style="width: 100%; height: 400px; margin-top: 20px;"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Five example points
+    const points = [
+      {x: 50, y: 50},
+      {x: 400, y: 100},
+      {x: 100, y: 150},
+      {x: 450, y: 250},
+      {x: 150, y: 300}
+    ];
+
+    // Calculate arithmetic mean
+    const mean = {
+      x: points.reduce((sum, p) => sum + p.x, 0) / points.length,
+      y: points.reduce((sum, p) => sum + p.y, 0) / points.length
+    };
+
+    // Calculate geometric median using Weiszfeld's algorithm
+    function calculateGeometricMedian(pts, iterations = 50) {
+      let gm = {...mean}; // Start from arithmetic mean
+      
+      for (let i = 0; i < iterations; i++) {
+        let numeratorX = 0, numeratorY = 0, denominator = 0;
+        
+        for (let p of pts) {
+          const dist = Math.sqrt((p.x - gm.x) ** 2 + (p.y - gm.y) ** 2);
+          if (dist > 0.001) {
+            numeratorX += p.x / dist;
+            numeratorY += p.y / dist;
+            denominator += 1 / dist;
+          }
+        }
+        
+        if (denominator > 0) {
+          gm = {x: numeratorX / denominator, y: numeratorY / denominator};
+        }
+      }
+      
+      return gm;
+    }
+
+    const geometricMedian = calculateGeometricMedian(points);
+
+    // Create SVG
+    const viz = document.getElementById('median_mean_vis');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('width', '600');
+    svg.setAttribute('height', '400');
+    svg.setAttribute('viewBox', '0 0 600 400');
+    viz.appendChild(svg);
+
+    // Create lines group
+    const linesGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    svg.appendChild(linesGroup);
+
+    // Create lines
+    const lines = points.map((p, i) => {
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', p.x);
+      line.setAttribute('y1', p.y);
+      line.setAttribute('x2', geometricMedian.x);
+      line.setAttribute('y2', geometricMedian.y);
+      line.setAttribute('stroke', '#999');
+      line.setAttribute('stroke-width', '2');
+      linesGroup.appendChild(line);
+      return line;
+    });
+
+    // Draw data points
+    points.forEach(p => {
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circle.setAttribute('cx', p.x);
+      circle.setAttribute('cy', p.y);
+      circle.setAttribute('r', '6');
+      circle.setAttribute('fill', '#2563eb');
+      svg.appendChild(circle);
+    });
+
+    // Create center point (starts at geometric median)
+    const centerPoint = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    centerPoint.setAttribute('cx', geometricMedian.x);
+    centerPoint.setAttribute('cy', geometricMedian.y);
+    centerPoint.setAttribute('r', '8');
+    centerPoint.setAttribute('fill', '#dc2626');
+    centerPoint.setAttribute('stroke', 'white');
+    centerPoint.setAttribute('stroke-width', '2');
+    svg.appendChild(centerPoint);
+
+    // Animation function
+    function animateToMean() {
+      const duration = 1000; // 1 second
+      const startTime = performance.now();
+      const startX = geometricMedian.x;
+      const startY = geometricMedian.y;
+      const deltaX = mean.x - startX;
+      const deltaY = mean.y - startY;
+      
+      function animate(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        
+        // Easing function (ease-in-out)
+        const eased = progress < 0.5
+          ? 2 * progress * progress
+          : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+        
+        const currentX = startX + deltaX * eased;
+        const currentY = startY + deltaY * eased;
+        
+        // Update center point
+        centerPoint.setAttribute('cx', currentX);
+        centerPoint.setAttribute('cy', currentY);
+        
+        // Update lines
+        lines.forEach((line, i) => {
+          line.setAttribute('x2', currentX);
+          line.setAttribute('y2', currentY);
+        });
+        
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        }
+      }
+      
+      requestAnimationFrame(animate);
+    }
+
+    // Animation function to return to geometric median
+    function animateToMedian() {
+      const duration = 1000; // 1 second
+      const startTime = performance.now();
+      const startX = parseFloat(centerPoint.getAttribute('cx'));
+      const startY = parseFloat(centerPoint.getAttribute('cy'));
+      const deltaX = geometricMedian.x - startX;
+      const deltaY = geometricMedian.y - startY;
+      
+      function animate(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        
+        // Easing function (ease-in-out)
+        const eased = progress < 0.5
+          ? 2 * progress * progress
+          : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+        
+        const currentX = startX + deltaX * eased;
+        const currentY = startY + deltaY * eased;
+        
+        // Update center point
+        centerPoint.setAttribute('cx', currentX);
+        centerPoint.setAttribute('cy', currentY);
+        
+        // Update lines
+        lines.forEach((line, i) => {
+          line.setAttribute('x2', currentX);
+          line.setAttribute('y2', currentY);
+        });
+        
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        }
+      }
+      
+      requestAnimationFrame(animate);
+    }
+
+    let geomMedianFlag = false;
+
+    // Listen for fragment events
+    Reveal.on('fragmentshown', (event) => {
+      if (event.fragment.textContent.includes('Geometric Median')) {
+        if(geomMedianFlag) {
+            animateToMedian();
+        }
+        geomMedianFlag = true;
+      }
+      if (geomMedianFlag && event.fragment.textContent.includes('Arithmetic Mean')) {
+        animateToMean();
+      }
+    });
+    Reveal.on('fragmenthidden', (event) => {
+      if (geomMedianFlag && event.fragment.textContent.includes('Arithmetic Mean')) {
+        animateToMedian();
+      }
+    });
+
+});
+</script>
+:::
+::::
+
+## Average Consensus (AC)
+::: {.notes}
+- AC is ubiquitous in decentralized optimization
+:::
+
+- Technique to estimate an arithmetic mean over a decentralized network
+    - Scalable; no central coordination
+    - Element-wise on tensor data
+- Leverages efficient $\boldsymbol{W} \boldsymbol{x}$ computation
+- Chooses $\boldsymbol{W}$ s.t. $\boldsymbol{W}^t \boldsymbol{x} \underset{t}{\to} \boldsymbol{1} \bar{x}$ rapidly.
+<!--
+::: {.column width="40%"}
+TODO: animation of AC
+:::
+::::
+-->
+
+## Data Model
+- $M$ agents on a decentralized network
+- Each agent has a sample point $\mathcal{U}_m \in \text{Gr}(N, K)$
+- $N \gg K$
+<!--
+::: {.column width="40%"}
+TODO: figure of each agent holding a tall subspace matrix
+:::
+::::
+-->
+
+# Problem: Compute an average point $\bar{\mathcal{U}} \in \text{Gr}(N, K)$ of points $\left\{ \mathcal{U}_m \right\}_{m=1}^M$
+
+## Averaging on Manifolds
+- Euclidean structure dissolves
+    - Convenient computation $\frac1M \sum_{m=1}^M \boldsymbol{x}_m$ is gone
+    - Different averages with different properties
+
+## Fréchet mean
+- Arguably most generic
+- Applicable to any Riemannian manifold
+- Minimizes sum of squared geodesic distances
+- Computationally intense for many manifolds
+    - Grassmannians
+- Unsuitable for AC for Grassmannians
+    - Does not split element-wise
+
+## Induced Arithmetic Mean (IAM)
+:::: {.columns}
+::: {.column width="60%"}
+<ul>
+<li class="fragment" data-fragment-index="1">
+    Applicable to embedded manifolds
+</li> <li class="fragment" data-fragment-index="2">
+    Procedure
+</li> <ol> <li class="fragment" data-fragment-index="3">
+        Compute arithmetic mean in the Euclidean embedding space
+</li> <li class="fragment" data-fragment-index="4">
+        Project back to the manifold
+</li> </ol> <li class="fragment" data-fragment-index="5">
+    Step 1 is amenable to AC!
+</li> <li class="fragment" data-fragment-index="6">
+    Depends critically on embedding choice
+</li> <ul> <li class="fragment" data-fragment-index="7">
+        Proper choice can be comparable to Fréchet mean
+</li> </ul>
+</ul>
+:::
+::: {.column width="40%"}
+
+::: {.r-stack}
+
+::: {.fragment fragment-index=2}
+![](figures/iam_circle_0.png){.fragment fragment-index=3 .fade-out fig-alt="Points on a circle"}
+:::
+
+::: {.fragment fragment-index=3}
+![](figures/iam_circle_1.png){.fragment fragment-index=4 .fade-out fig-alt="Arithmetic mean of points on a circle"}
+:::
+
+::: {.fragment fragment-index=4}
+![](figures/iam_circle_2.png){.fragment fragment-index=5 .fade-out fig-alt="IAM of points on a circle"}
+:::
+
+:::
+
+:::
+::::
+
+## Grassmannian IAM
+- Natural embedding: *Projectors*
+- Step 2 of IAM can be done *spectrally*
+    - $\bar{\boldsymbol{P}} := \frac1M \sum_{m=1}^M \boldsymbol{U}_m \boldsymbol{U}_m^\mathsf{T}$
+    - $\bar{\boldsymbol{U}}$ is the leading $K$ eigenvectors of $\bar{\boldsymbol{P}}$
+- Issue: $N^2$ is big ($N \gg K$)
+    - How to locally instantiate $\boldsymbol{U}_m \boldsymbol{U}_m^\mathsf{T}$?
+    - How to communicate $\bar{\boldsymbol{P}}$ over the network?
+
+## "Matrix-Free" Methods
+- Never instantiate $\boldsymbol{U}_m \boldsymbol{U}_m^\mathsf{T}$ nor $\bar{\boldsymbol{P}}$
+- Learn $\bar{\mathcal{U}}$ from $\bar{\boldsymbol{P}} \boldsymbol{x}$ quantities
+    - More on that later...
+
+## "Matrix-Free" Methods {transition="fade"}
+- Compute $\boldsymbol{y} = \bar{\boldsymbol{P}} \boldsymbol{x}$ as follows
+    1. Each agent begins with identical copy $\boldsymbol{x}_m = \boldsymbol{x}$
+    2. Each agent locally computes $\boldsymbol{a}_m = \boldsymbol{U}_m^\mathsf{T} \boldsymbol{x}_m$
+    3. Each agent locally computes $\boldsymbol{b}_m = \boldsymbol{U}_m \boldsymbol{a}_m$
+    4. Use AC on to get copies $\boldsymbol{y}_m = \text{AC}\left( \left\{ \boldsymbol{b}_m \right\}_{m=1}^M \right)$
+- Memory and communication complexities are only $O(N)$
+- Chain $t$ rounds of $\bar{\boldsymbol{P}} \boldsymbol{x}$ computations and $f_t\left( \bar{\boldsymbol{P}} \right) \boldsymbol{x}$ is achievable
+    - $f_t$ is a $t$th order matrix polynomial
+
+## Learning $\bar{\mathcal{U}}$ from $f_t\left( \bar{\boldsymbol{P}} \right) \boldsymbol{x}$
+- Recall: $\bar{\boldsymbol{U}}$ is the leading $K$ eigenvectors of $\bar{\boldsymbol{P}}$
+- Sylvester's Formula: $f_t\left( \boldsymbol{V} \boldsymbol{\Lambda} \boldsymbol{V}^\mathsf{T} \right) = \boldsymbol{V} f_t\left( \boldsymbol{\Lambda} \right) \boldsymbol{V}^\mathsf{T}$
+- The perfect $f_t$
+    - Maps leading $K$ eigenvalues of $\bar{\boldsymbol{P}}$ to 1
+    - Maps trailing eigenvalues of $\bar{\boldsymbol{P}}$ to 0
+    - $\implies f_t\left( \bar{\boldsymbol{P}} \right) = \bar{\boldsymbol{U}} \bar{\boldsymbol{U}}^\mathsf{T}$
+    - Issue: Eigenvalues of $\bar{\boldsymbol{P}}$ are unknown
+        - ... or are they?
+
+## Leveraging Grassmannian Structure
+- Practical Grassmannian data induces a "dual-banded" $\bar{\boldsymbol{P}}$
+    - Large gap between leading and trailing eigenvalues
+    - Polynomial $f_t$ need only isolate the bands
+        - It turns out, mathematically, only the "stop-band" matters
+- Which $f_t$ is optimal?
+
+## Leveraging Grassmannian Structure {transition="fade"}
+::: {#thm-rgrav}
+## Optimal Polynomial
+For $t \geq 1$, the minimization problem
+$$ \underset{f_t \in \mathcal{P}_t'}{\text{minimize}} \frac{\max_{\lambda \in [0, \alpha]} \left| f_t(\lambda) \right|}{\min_{\lambda \in [\beta, 1]} \left| f_t(\lambda) \right|} $$
+where $\mathcal{P}_t'$ is the set of $t$th order polynomials such that $f_t(0) = 0$ and $f_t(1) = 1$, is solved by a modification of a Chebyshev polynomial of the first kind.^[Omitted due to complexity/size. See our paper "Rapid Grassmannian Averaging with Chebyshev Polynomials" for more details.]
+:::
+
+## Leveraging Grassmannian Structure {transition="fade"}
+<div style="text-align: center;">
+![Modified Chebyshev polynomial visualized for increasing $t$](figures/chebyshev-poly.png){.r-stretch width="60%" fig-align="center"}
+</div>
+
+## Finishing Touches
+- Replace $\boldsymbol{x} \in \mathbb{R}^N$ with $\boldsymbol{X} \in \mathbb{R}^{N \times K}$
+- $\implies f_t\left( \bar{\boldsymbol{P}} \right) \boldsymbol{X} \to \bar{\boldsymbol{U}} \boldsymbol{A}$
+    - $\boldsymbol{A} \in \mathbb{R}^{K \times K}$
+    - $\det\left( \boldsymbol{A} \right) \neq 0 \text{ a.s.}$
+- $\implies \text{QR}\left( f_t\left( \bar{\boldsymbol{P}} \right) \boldsymbol{X} \right) \to \bar{\boldsymbol{U}}$
+    - [(modulo Grassmannian quotient)]{style="font-size:0.6em"}
+- Essentially completes the RGrAv (Rapid Grassmannian Averaging) algorithm
+
+## Omissions
+::: {.nonincremental}
+- Convenient approximate Chebyshev recurrence
+- Gradient tracking
+- StableQR
+- Numerical stability
+- $\alpha$ heuristic
+- Finite vs. Asymptotic RGrAv
+- Centralized RGrAv
+:::
+
+## Wrap-Up
+::: {.notes}
+- prior methods that apply to generic embedded manifolds
+- closest prior method is Sarlette and Sepulchre for connected compact homogeneous manifolds generally
+:::
+
+- [Paper Link: "Rapid Grassmannian Averaging with Chebyshev Polynomials"](https://arxiv.org/abs/2410.08956)
+- First to leverage Grassmannian structure for decentralized averaging
+- Future Directions
+    - Other manifold algorithms for HPC
+    - Accelerating computation of the "natural" manifold quantities
+        - Geodesic distance
+        - Logarithmic/Exponential maps
+
